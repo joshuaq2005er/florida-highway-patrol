@@ -1,0 +1,1693 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "main",
+      "name": "Main Regulations",
+      "roles": [],
+      "pages": [
+        {
+          "id": "t-usulacq1wl2t",
+          "name": "Introduction",
+          "type": "text",
+          "description": "Regarding issues that usually come up with PRC and the personnel's confusion of reading or understanding older versions of vehicle regulations or statements from others has made the Office Of The Colonel make a new one.\n\nThis new Vehicle Regulation should be easier to understand and nor is it overcomplicated. It was made for an easier understanding for each rank and what they can drive. In the following pages there should be an easy rank structure on what ranks can drive what, it’ll be starting from Trooper up to Major.\n\nThe new regulations will also come with more options to use but also stricter regulations and infractions if seen doing the following reasonings;\n\nNot using required stuff that is needed.\n\nUsing stuff that was not told that one is allowed.\n\nAbusing their permission and rank by saying something along- “Im a Major, i can drive whatever”.\n\nIf as a low rank not reading this document / regulation book and avoiding it.\n\nLet someone else drive your car although they have not reached the required rank yet and have not achieved some certifications that you have required. For example: “I’ll let you drive my car which has a grappler on and is an Aggressive Driving Unit vehicle although you're not authorized to use any of those because you don’t have the grappler certification and that you are not in Aggressive Driving Unit.”\n\nThis document has a layout which should be understood, if any inquiries, please contact support in the department's discord and make a High Command ticket. The layout is the following:\n\nRank Field\n\nEx: Patrol Staff, Low Command, Medium Command, etc.\n\nRank Structure\n\nEx: P/TPR - M/TPR, CPL - M/CPL, etc.\n\nMeanings\n\nEx: Green = Required, Red = Not allowed, etc.\n\nRegulations\n\nEx: [Rank] is allowed [Vehicle] with [accessories], etc.\n\nRequirements\n\nMake sure you have the correct certifications for your vehicle.",
+          "entries": []
+        },
+        {
+          "id": "t-2zbo19i7v1sl",
+          "name": "Patrol Staff Team",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Probationary Trooper to Master Trooper. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations. Supervisory ranks may use Ghosted livery on any vehicle if provided.",
+          "entries": [
+            {
+              "id": "v-2zbo19i7v1sl-1",
+              "title": "2003 Falcon Prime Eques Interceptor",
+              "rank": "Probationary Trooper",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol & (UC if Major+)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Small Rear Lightstick, Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Small Siderunners, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop, Full Pushbar, LED Spotlight"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Grille Lights, Plate Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, Siderunners, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-2zbo19i7v1sl-2",
+              "title": "2019 Falcon Interceptor Utility",
+              "rank": "Probationary Trooper",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Spoiler lights, Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Small Siderunners, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop, Full Pushbar, LED Spotlight"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Grille Lights, Plate Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, Siderunners, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-2zbo19i7v1sl-3",
+              "title": "2011 & 2015 Bullhorn Prancer Pursuit",
+              "rank": "Probationary Trooper",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol, Silver Livery if Sergeant +"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Valor Lightbar, Liberty Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Small Siderunners, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop, Full Pushbar, LED Spotlight"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Halogen Spotlight, Antennas, Grille Lights, Plate Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-2zbo19i7v1sl-4",
+              "title": "2008 Chevelon Camion PPV",
+              "rank": "Trooper",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Small Rear Lightstick, Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Small Siderunners, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop, Full Pushbar, Halogen Spotlight"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Grille Lights, Plate Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-2zbo19i7v1sl-5",
+              "title": "2017 Falcon Interceptor Sedan",
+              "rank": "Senior Trooper",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Small Rear Lightstick, Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Small Siderunners, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop, Full Pushbar, LED Spotlight"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Grille Lights, Plate Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, Halogen Spotlight, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-uo29pq4cv1xq",
+          "name": "Low Command (Supervisory)",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Sergeant to Master Sergeant. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations. Supervisory ranks may use Ghosted livery on any vehicle if provided.",
+          "entries": [
+            {
+              "id": "v-uo29pq4cv1xq-1",
+              "title": "2013 Falcon Interceptor Utility",
+              "rank": "Corporal",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, Halogen Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Antennas, Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, LED Spotlight, Unmarked Horn & Plate"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-uo29pq4cv1xq-2",
+              "title": "2018 Chevlon Camion PPV",
+              "rank": "Corporal",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol, Division Liveries (If permitted)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Spoiler Light"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, Halogen Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Antennas, Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, LED Spotlight, Unmarked Horn & Plates, Pillar Lights"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-uo29pq4cv1xq-3",
+              "title": "2024 Falcon Interceptor Utility",
+              "rank": "Master Corporal",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol, Ghosted if Lieutenant +"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Valor Lightbar (if sergeant +), Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, LED Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Antennas, Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, LED Spotlight, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "Source inconsistency – pending OOTC review: led spotlight. Listed as both required and prohibited in the handbook. Follow the more restrictive rule until clarified.",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-qdjw6doj5j5w",
+          "name": "Supervisory Command",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Sergeant to Master Sergeant. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations. Supervisory ranks may use Ghosted livery on any vehicle if provided.",
+          "entries": [
+            {
+              "id": "v-qdjw6doj5j5w-1",
+              "title": "2022 Bullhorn Pueblo Pursuit",
+              "rank": "Sergeant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol, Division Liveries (If Permitted), FHP Recruitment Livery (If SGT+)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights, Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, LED Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Antennas, Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, Halogen Spotlight, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-qdjw6doj5j5w-2",
+              "title": "2015 Bullhorn Prancer Pursuit",
+              "rank": "Sergeant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol, Grey Ghosted, Division Liveries (If Permitted)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights, Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, LED Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, Halogen Spotlight, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-qdjw6doj5j5w-3",
+              "title": "2022 Falcon Advance XET",
+              "rank": "Master Sergeant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol, Division Liveries (If Permitted)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights, Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, LED Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Plate & Grille Lights, Second Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Siderunners, Halogen Spotlight, Unmarked Horn & Plates"
+                }
+              ],
+              "body": "",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-26cbyzq4ykhg",
+          "name": "High Command",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Lieutenant to Major. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations. Supervisory ranks may use Ghosted livery on any vehicle if provided.",
+          "entries": [
+            {
+              "id": "v-26cbyzq4ykhg-1",
+              "title": "2011 Chevlon Amigo LZR",
+              "rank": "Lieutenant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, LED Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Plate & Grille Lights, Small or Large Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas"
+                }
+              ],
+              "body": "Source inconsistency – pending OOTC review: led spotlight. Listed as both required and prohibited in the handbook. Follow the more restrictive rule until clarified.",
+              "image": null
+            },
+            {
+              "id": "v-26cbyzq4ykhg-2",
+              "title": "2021 Chevlon Camion PPV",
+              "rank": "Lieutenant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol, Division Liveries (If Permitted)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights, Valor Lightbar, Legacy Lightbar, Integrity Lightbar"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Cage, Full Pushbar, LED Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Large Siderunners, Pillar Lights, Halogen Spotlight"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-26cbyzq4ykhg-3",
+              "title": "2015 Falcon Stallion 350",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment options",
+                  "status": "choice",
+                  "text": "Grappler, Full Pushbar"
+                },
+                {
+                  "label": "Required equipment",
+                  "status": "required",
+                  "text": "LED Spotlight, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Plate & Grille Lights, Small or Large Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Any Spotlight, Antennas"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-26cbyzq4ykhg-4",
+              "title": "2020 Bullhorn Prancer Fury Widebody Pursuit",
+              "rank": "Major",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "optional",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment options",
+                  "status": "choice",
+                  "text": "Grappler, Full Pushbar"
+                },
+                {
+                  "label": "Required equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Plate & Grille Lights, Small or large Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Any Spotlight, Antennas"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-26cbyzq4ykhg-5",
+              "title": "2022 Bullhorn Determinator SFP Fury",
+              "rank": "Major",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "optional",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment options",
+                  "status": "choice",
+                  "text": "Grappler, Full Pushbar"
+                },
+                {
+                  "label": "Required equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas"
+                }
+              ],
+              "body": "",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-9fa1wueifz25",
+          "name": "Office of The Colonel",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Lieutenant Colonel to Colonel. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations. Supervisory ranks may use Ghosted livery on any vehicle if provided.",
+          "entries": [
+            {
+              "id": "v-9fa1wueifz25-1",
+              "title": "2022 Bullhorn Determinator SFP Fury",
+              "rank": "Lieutenant Colonel",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol | Seized"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "optional",
+                  "text": "Headlight Flashers, Fog Lights, Side Window Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment options",
+                  "status": "choice",
+                  "text": "Grappler, Full Pushbar"
+                },
+                {
+                  "label": "Required equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Any Spotlight, Antennas"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-9fa1wueifz25-2",
+              "title": "Chevlon Corbeta RZR 2014",
+              "rank": "Colonel",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Window Lightstick, Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "optional",
+                  "text": "Headlight Flashers, Side Window Lights, Outer Grille Lights"
+                },
+                {
+                  "label": "Equipment options",
+                  "status": "choice",
+                  "text": "Grappler, Full Pushbar"
+                },
+                {
+                  "label": "Required equipment",
+                  "status": "required",
+                  "text": "Cage, Laptop"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Plate & Grille Lights, Small Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Any Spotlight, Antennas"
+                }
+              ],
+              "body": "",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-a7p4ti7a6l2f",
+          "name": "Unmarked",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Lieutenant to Major. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations.",
+          "entries": [
+            {
+              "id": "v-a7p4ti7a6l2f-1",
+              "title": "Falcon Prime Eques Interceptor 2003",
+              "rank": "Lieutenant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Dark Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Rear Deck Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Plate Lights, Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-a7p4ti7a6l2f-2",
+              "title": "Bullhorn Prancer Pursuit 2015",
+              "rank": "Lieutenant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Rear Deck Lights, Small Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Taillight Flashers, Side Window Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Fender Lights, Upper Rear Lights, Antennas, Plate Lights, Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-a7p4ti7a6l2f-3",
+              "title": "Chevlon Camion PPV 2008",
+              "rank": "Lieutenant",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Side Window Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Plate Lights, Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-a7p4ti7a6l2f-4",
+              "title": "Chevlon Camion PPV 2018",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Side Window Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Antennas, Plate Lights, Siderunners, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-a7p4ti7a6l2f-5",
+              "title": "Bullhorn Pueblo Pursuit 2022",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3)"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Taillight Flashers, Side Window Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Fender Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-a7p4ti7a6l2f-6",
+              "title": "Falcon Interceptor Utility 2024",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3)"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Fog Lights, Headlight Flashers, Taillight Flashers, Side Window Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Lower Grille Lights, Grille Lightstick, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "Source inconsistency – pending OOTC review: led spotlight, cage. Listed as both required and prohibited in the handbook. Follow the more restrictive rule until clarified.",
+              "image": null
+            },
+            {
+              "id": "v-a7p4ti7a6l2f-7",
+              "title": "Chevlon Camion PPV 2021",
+              "rank": "Major",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3), Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights (1 & 3), Taillight Flashers, Rear Bumper Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Cargo Lights 1, Side Window Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "Source inconsistency – pending OOTC review: led spotlight, cage. Listed as both required and prohibited in the handbook. Follow the more restrictive rule until clarified.",
+              "image": null
+            },
+            {
+              "id": "v-a7p4ti7a6l2f-8",
+              "title": "Falcon Advance XET 2022",
+              "rank": "Major",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3)"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights (1 & 2), Side Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, LED Spotlight, Wraparound Bar, Cage"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Tailgate Light, Side Window Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "Source inconsistency – pending OOTC review: led spotlight, cage. Listed as both required and prohibited in the handbook. Follow the more restrictive rule until clarified.",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-b5xmda9h8v12",
+          "name": "Undercover",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Lieutenant to Major. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations.",
+          "entries": [
+            {
+              "id": "v-b5xmda9h8v12-1",
+              "title": "Falcon Prime Eques Interceptor 2003",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Dark Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Small Rear Lightstick, Rear Deck Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Civilian Horn, Wheel Covers"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Plate Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-b5xmda9h8v12-2",
+              "title": "Bullhorn Prancer Pursuit 2015",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick, Rear Deck Lights, Small Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Wheel Covers"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Fender Lights, Upper Rear Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-b5xmda9h8v12-3",
+              "title": "Chevlon Camion PPV 2008",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Civilian Horn, Wheel Covers"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Side Window Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-b5xmda9h8v12-4",
+              "title": "Chevlon Camion PPV 2018",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Civilian Horn, Wheel Covers"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-b5xmda9h8v12-5",
+              "title": "Bullhorn Pueblo Pursuit 2022",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3)"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights, Fog Lights, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Wheel Covers"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Fender Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-b5xmda9h8v12-6",
+              "title": "Falcon Interceptor Utility 2024",
+              "rank": "Captain",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3)"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Fog Lights, Headlight Flashers, Taillight Flashers"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Civilian Horn, Wheel Covers"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Lower Grille Lights, Grille Lightstick, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-b5xmda9h8v12-7",
+              "title": "Chevlon Camion PPV 2021",
+              "rank": "Major",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3), Spoiler Lights"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights (1 & 3), Taillight Flashers, Rear Bumper Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Civilian Horn"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Cargo Lights 1, Side Window Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-b5xmda9h8v12-8",
+              "title": "Falcon Advance XET 2022",
+              "rank": "Major",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Undercover (Black, Grey, White, Red, Dark Blue)"
+                },
+                {
+                  "label": "Lightbar",
+                  "status": "choice",
+                  "text": "Visor Lights"
+                },
+                {
+                  "label": "Rear lighting",
+                  "status": "choice",
+                  "text": "Rear Lightstick (One of the 3)"
+                },
+                {
+                  "label": "Other lighting",
+                  "status": "required",
+                  "text": "Grille Lights (1 & 2), Side Lights"
+                },
+                {
+                  "label": "Equipment",
+                  "status": "required",
+                  "text": "Laptop, Unmarked Plate, Civilian Horn"
+                },
+                {
+                  "label": "Optional",
+                  "status": "optional",
+                  "text": "Trailer Hitch, Tailgate Light, Side Window Lights, ALPRs (if supported)"
+                },
+                {
+                  "label": "Not allowed",
+                  "status": "prohibited",
+                  "text": "Halogen Spotlight, LED Spotlight, Antennas, Plate Lights, Cage"
+                }
+              ],
+              "body": "",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-k7uv0cm8f1cr",
+          "name": "Trailers",
+          "type": "vehicle",
+          "description": "The following page is to be followed by the ranks from Master Trooper to Sergeant. Breaking these regulations can result in punishment / action taken. To ensure you are following external regulations, consult the department's external regulations. You must only bring these out for a special reason. There may only be 2 Canyon Descenders Online, Canyon Descenders do NOT need special reasoning and must be “Spawned On Trailer”.",
+          "entries": [
+            {
+              "id": "v-k7uv0cm8f1cr-1",
+              "title": "Equipment Trailer",
+              "rank": "Corporal+",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "choice",
+                  "text": "FHP | STR Trailer (CPL+), FHP | Trailer"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-k7uv0cm8f1cr-2",
+              "title": "Speed Radar Trailer",
+              "rank": "Sergeant+",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Standard"
+                }
+              ],
+              "body": "",
+              "image": null
+            },
+            {
+              "id": "v-k7uv0cm8f1cr-3",
+              "title": "Canyon Descender",
+              "rank": "Sergeant+",
+              "fields": [
+                {
+                  "label": "Livery",
+                  "status": "required",
+                  "text": "Florida Highway Patrol"
+                },
+                {
+                  "label": "Lighting",
+                  "status": "required",
+                  "text": "Mini Lightbar, Rear Lightbar"
+                }
+              ],
+              "body": "",
+              "image": null
+            }
+          ]
+        },
+        {
+          "id": "t-hr4gl2ilusy7",
+          "name": "Evaluation",
+          "type": "text",
+          "description": "With these regulations that should be understandable, there is no reason for you to not understand what car to use, if you want permission to break any of these you come to a high command that is on duty, otherwise you open a ticket in the support channel in the departments discord.\n\nFor Medium Command, where they have permissions to use some ghosted vehicles, we wish that you keep it realistic, you are permitted to visor lights on the ghosted liveries vehicles that you are allowed to use, but you are still required the side window lights, rear lights and everything else that it says.\n\nFor High Command, where vehicles are undercover they are then permitted to use fully undercover spec, this means that undercover plates are permitted and removal of additional lights, but visor and rear window lights still have to be used. \n\nIf you have a higher rank you can use the regulations that are given to the rank lower than you. For instance if you are a Sergeant you are then allowed to use the Low Command and Patrol Staff vehicles, or if you are a Trooper you are also allowed to use the Trooper Cadet vehicle.\n\nWe wish at the Office Of The Colonel that you keep the vehicles realistic and do not use the same vehicle too many times.\n\nMade by joshuaq_2005\n\nSigned: Office Of The Colonel\nUpdated: 24th Of November, 2026.\nSubject: Vehicle Regulations.\nNoted: Authorized by Lieutenant Colonel - Josh.",
+          "entries": []
+        }
+      ]
+    },
+    {
+      "id": "adu",
+      "name": "Aggressive Driving Unit (ADU)",
+      "roles": [],
+      "pages": [
+        {
+          "id": "adu-vehicle",
+          "name": "Vehicle Regulations",
+          "type": "vehicle",
+          "description": "",
+          "entries": []
+        }
+      ]
+    },
+    {
+      "id": "ciu",
+      "name": "Criminal Investigation Unit (CIU)",
+      "roles": [],
+      "pages": [
+        {
+          "id": "ciu-uniform",
+          "name": "Uniform Regulations",
+          "type": "text",
+          "description": "",
+          "entries": []
+        },
+        {
+          "id": "ciu-vehicle",
+          "name": "Vehicle Regulations",
+          "type": "vehicle",
+          "description": "",
+          "entries": []
+        }
+      ]
+    }
+  ]
+}
