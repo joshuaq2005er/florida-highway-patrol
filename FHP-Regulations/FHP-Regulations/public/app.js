@@ -4,7 +4,96 @@ const put=(parent,...children)=>{parent.append(...children.filter(Boolean));retu
 const btn=(text,fn,cls='')=>{const b=node('button',cls,text);b.type='button';b.addEventListener('click',()=>Promise.resolve(fn()).catch(e=>toast(e.message)));return b};
 const input=(value='',placeholder='')=>{const el=node('input');el.value=value;el.placeholder=placeholder;return el};
 const area=(v='')=>{const el=node('textarea');el.value=v;return el};
-const select=(values,current)=>{const el=node('select');for(const [value,label] of values){const o=node('option','',label);o.value=value;el.append(o)}el.value=current;return el};
+// Portal-styled select control; preserves the value/change interface used by all forms.
+let activeDropdown=null,dropdownId=0;
+function select(values,current){
+  const el=node('div','custom-select'),trigger=node('button','select-trigger'),caption=node('span','select-caption'),menu=node('div','select-menu');
+  trigger.type='button';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  menu.id='select-menu-'+(++dropdownId);menu.setAttribute('role','listbox');trigger.setAttribute('aria-controls',menu.id);
+  const topLayer=typeof menu.showPopover==='function';if(topLayer)menu.setAttribute('popover','manual');menu.hidden=true;
+  put(trigger,caption,node('span','select-arrow'));
+  let value='',opened=false;
+  const entries=values.map(([v,l])=>[String(v),String(l)]);
+  const options=entries.map(([v,l])=>{
+    const opt=node('button','select-option',l);opt.type='button';opt.setAttribute('role','option');opt.tabIndex=-1;
+    opt.addEventListener('click',()=>{const changed=value!==v;el.value=v;close(true);if(changed)el.dispatchEvent(new Event('change',{bubbles:true}))});
+    return opt;
+  });
+  function sync(v){value=entries.some(e=>e[0]===String(v))?String(v):entries[0]?.[0]||'';caption.textContent=entries.find(e=>e[0]===value)?.[1]||'';options.forEach((o,i)=>o.setAttribute('aria-selected',String(entries[i][0]===value)))}
+  Object.defineProperty(el,'value',{get:()=>value,set:sync});
+  function position(){
+    const r=trigger.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight,below=vh-r.bottom-12,above=r.top-12;
+    const up=below<Math.min(menu.scrollHeight+12,260)&&above>below;
+    const width=Math.min(Math.max(r.width,Math.min(250,vw-16)),vw-16);
+    const available=Math.max(48,up?above:below);
+    menu.style.width=width+'px';menu.style.left=Math.max(8,Math.min(r.left,vw-width-8))+'px';menu.style.maxHeight=Math.min(320,available)+'px';
+    menu.style.top=(up?Math.max(8,r.top-Math.min(menu.scrollHeight+2,available,320)-5):r.bottom+5)+'px';
+  }
+  function revealOption(o){if(o.offsetTop<menu.scrollTop)menu.scrollTop=o.offsetTop;else if(o.offsetTop+o.offsetHeight>menu.scrollTop+menu.clientHeight)menu.scrollTop=o.offsetTop+o.offsetHeight-menu.clientHeight}
+  function close(focus=false){
+    if(!opened)return;opened=false;
+    if(topLayer&&menu.matches(':popover-open'))menu.hidePopover();
+    menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+    if(activeDropdown?.el===el)activeDropdown=null;
+    if(focus&&trigger.isConnected)trigger.focus();
+  }
+  function open(){
+    if(opened||!options.length)return;
+    activeDropdown?.close();opened=true;activeDropdown={el,close,position,menu};
+    menu.hidden=false;if(topLayer)menu.showPopover();
+    position();trigger.setAttribute('aria-expanded','true');
+    const selected=options[entries.findIndex(e=>e[0]===value)]||options[0];selected.focus({preventScroll:true});revealOption(selected);
+  }
+  trigger.addEventListener('click',()=>opened?close(true):open());
+  trigger.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();open();if(e.key==='Home'){options[0]?.focus({preventScroll:true});revealOption(options[0])}if(e.key==='End'){options.at(-1)?.focus({preventScroll:true});revealOption(options.at(-1))}}});
+  menu.addEventListener('keydown',e=>{
+    const i=options.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
+    if(e.key==='Tab'){close(true);return}
+    let next;
+    if(e.key==='ArrowDown')next=(i+1)%options.length;
+    else if(e.key==='ArrowUp')next=(i-1+options.length)%options.length;
+    else if(e.key==='Home')next=0;
+    else if(e.key==='End')next=options.length-1;
+    else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&e.key!==' '){const c=e.key.toLowerCase();next=entries.findIndex((entry,j)=>j>i&&entry[1].toLowerCase().startsWith(c));if(next<0)next=entries.findIndex(entry=>entry[1].toLowerCase().startsWith(c))}
+    if(next!==undefined&&next>=0){e.preventDefault();options[next].focus({preventScroll:true});revealOption(options[next])}
+  });
+  put(menu,...options);put(el,trigger,menu);el.value=current;el.setLabel=name=>{trigger.setAttribute('aria-label',name);menu.setAttribute('aria-label',name)};
+  return el;
+}
+document.addEventListener('pointerdown',e=>{if(activeDropdown&&!activeDropdown.el.contains(e.target))activeDropdown.close()});
+document.addEventListener('focusin',e=>{if(activeDropdown&&!activeDropdown.el.contains(e.target))activeDropdown.close()});
+window.addEventListener('resize',()=>activeDropdown?.close());
+document.addEventListener('scroll',e=>{if(activeDropdown&&!activeDropdown.menu.contains(e.target))activeDropdown.close()},true);
+
+const rankOrder=[
+  ['P/TPR','Probationary Trooper'],['TPR','Trooper'],['S/TPR','Senior Trooper'],['M/TPR','Master Trooper'],
+  ['CPL','Corporal'],['M/CPL','Master Corporal'],['SGT','Sergeant'],['M/SGT','Master Sergeant'],
+  ['LT','Lieutenant'],['CPT','Captain'],['MJR','Major'],['LT.COL','Lieutenant Colonel'],['COL','Colonel']
+];
+const rankKey=s=>String(s||'').toUpperCase().replace(/[.\s+]/g,'');
+const rankIndex=s=>rankOrder.findIndex(([code,name])=>[rankKey(code),rankKey(name)].includes(rankKey(s)));
+function nicknameRank(nickname){const parts=String(nickname||'').split('|').map(x=>x.trim());return parts.length>=3?rankIndex(parts[1]):-1}
+function rankName(s){const i=rankIndex(s);return i<0?s:rankOrder[i][1]+(String(s).trim().endsWith('+')?'+':'')}
+function meetsRank(userRank,required){const minimum=rankIndex(required);return userRank>=0&&minimum>=0&&userRank>=minimum}
+function userAvatar(className){
+  const wrap=node('span',className,String(me.username||me.name||'?').slice(0,2).toUpperCase());
+  if(me.avatar){const im=node('img');im.alt='';im.src=me.avatar;im.referrerPolicy='no-referrer';im.addEventListener('error',()=>im.remove());wrap.append(im)}
+  return wrap;
+}
+function confirmDialog(title,message,action='Confirm'){
+  activeDropdown?.close();closeProfile();
+  return new Promise(resolve=>{
+    const d=node('dialog','confirm-dialog'),titleEl=node('h2','',title),body=node('p','confirm-message',message);
+    titleEl.id='confirm-title';body.id='confirm-message';d.setAttribute('aria-labelledby',titleEl.id);d.setAttribute('aria-describedby',body.id);
+    const cancel=node('button','','Cancel'),ok=node('button','confirm-danger',action);cancel.type=ok.type='button';
+    cancel.autofocus=true;cancel.onclick=()=>d.close('cancel');ok.onclick=()=>d.close('confirm');
+    put(d,put(node('div','confirm-body'),titleEl,body),put(node('div','confirm-actions'),cancel,ok));
+    const previous=document.activeElement;
+    d.addEventListener('close',()=>{const accepted=d.returnValue==='confirm';d.remove();if(previous?.isConnected)previous.focus();resolve(accepted)},{once:true});
+    document.body.append(d);d.showModal();cancel.focus();
+  });
+}
 let state,revision,perm,me,route={kind:'category',category:'main'},query='',filter='',auditPage=1,toastTimer,editHandler;
 const expandedCategories=new Set(['main']);
 let backgrounds=[],backgroundsLoaded=false;
@@ -29,7 +118,7 @@ function toast(message){$('toast').textContent=message;$('toast').hidden=false;c
 async function api(path,method='GET',data){const r=await fetch('/api/'+path,{method,headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});let j;try{j=await r.json()}catch{throw Error('Unexpected server response.')}if(!r.ok)throw Error(j.error||'Request failed.');return j}
 function applyResponse(r){({state,revision,perm}=r)}
 const cat=id=>state.categories.find(c=>c.id===id), page=(c,id)=>c?.pages.find(p=>p.id===id), can=c=>perm.editable.includes(c.id);
-function navigate(r){closeProfile();route=r;if(r.category)expandedCategories.add(r.category);query='';filter='';$('sidebar').classList.remove('open');render();window.scrollTo({top:0,behavior:'instant'})}
+function navigate(r){activeDropdown?.close();closeProfile();route=r;if(r.category)expandedCategories.add(r.category);query='';filter='';$('sidebar').classList.remove('open');render();window.scrollTo({top:0,behavior:'instant'})}
 function navBtn(text,r,child=false){
   const active=(route.kind===r.kind&&route.category===r.category&&route.page===r.page)||(child&&route.kind==='entry'&&route.category===r.category&&route.page===r.page);
   const b=btn(text,()=>navigate(r),'nav-button '+(child?'nav-child ':'')+(active?'active':''));
@@ -49,7 +138,9 @@ function side(){
   }
   if(perm.ootc)n.append(btn('+ Add division',()=>categoryEditor(),'nav-button'));
   const f=$('footer-nav');f.replaceChildren();if(perm.ootc)f.append(navBtn('Audit Logs',{kind:'audit'}));f.append(navBtn('Settings',{kind:'settings'}),btn('Sign out',async()=>{await api('logout','POST',{});location.reload()},'nav-button'));
-  $('identity').textContent=me.name+(perm.ootc?' · OOTC':perm.editable.length?' · Division access':perm.command?' · Command Staff':'');
+  const identityText=(me.nickname||me.name)+(perm.ootc?' · OOTC':perm.editable.length?' · Division access':perm.command?' · Command Staff':'');
+  $('identity').replaceChildren(userAvatar('identity-avatar'),node('span','identity-text',identityText));
+  $('identity').setAttribute('aria-label','Open profile for '+(me.nickname||me.name));$('identity').title=identityText;
   if(!$('profile-panel').hidden)profileRender();
 }
 function profileRow(label,value){return put(node('div','profile-row'),node('span','profile-label',label),node('span','profile-value',value||'Not set'))}
@@ -58,13 +149,12 @@ function profileRender(){
   const panel=$('profile-panel'),roles=Array.isArray(perm.roleLabels)?perm.roleLabels:[perm.ootc?'OOTC':perm.command?'Command Staff':'Member'];
   const nick=me.nickname||me.name,parts=String(nick).split('|').map(x=>x.trim());
   const title=put(node('div','profile-heading'),node('h2','','Your FHP profile'),btn('Close',closeProfile,'quiet profile-close'));
-  const avatar=node('div','profile-avatar',String(me.username||me.name||'?').slice(0,2).toUpperCase());
-  if(me.avatar){const im=node('img');im.alt='Discord profile picture';im.src=me.avatar;im.referrerPolicy='no-referrer';im.addEventListener('error',()=>im.remove());avatar.append(im)}
-  const userInfo=put(node('div','profile-user-text'),node('strong','',me.name),node('span','muted small','@'+me.username));
+  const avatar=userAvatar('profile-avatar');
+  const userInfo=put(node('div','profile-user-text'),node('strong','',nick),node('span','profile-username','('+me.username+')'));
   const userHead=put(node('div','profile-user'),avatar,userInfo);
   const detail=node('div','profile-details');
-  detail.append(profileRow('Server nickname',nick),profileRow('Discord ID',me.id));
-  if(parts.length>=3&&parts[0]&&parts[1])detail.append(profileRow('Callsign (nickname)',parts[0]),profileRow('Rank (nickname)',parts[1]));
+  if(parts.length>=3&&parts[0]&&parts[1])detail.append(profileRow('Callsign',parts[0]),profileRow('Rank',rankName(parts[1])));
+  detail.append(profileRow('Discord ID',me.id));
   const highest=perm.highestPortalRole||roles[0],roleList=node('div','profile-roles');
   for(const role of roles){const isHighest=role===highest;roleList.append(put(node('div','profile-role'+(isHighest?' highest-role':'')),node('span','',role),isHighest?node('span','highest-role-label','Highest portal role'):null))}
   const other=Array.isArray(perm.otherRoleIds)?perm.otherRoleIds:[];
@@ -80,32 +170,49 @@ document.addEventListener('pointerdown',e=>{if(!$('profile-panel').hidden&&!e.ta
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profile-panel').hidden){closeProfile();$('identity').focus()}});
 function heading(title,sub,actions=[]){const left=put(node('div'),node('h1','',title),sub&&node('p','subtitle',sub));return put(node('div','heading'),left,put(node('div','actions'),...actions))}
 function media(e){const m=node('div','vehicle-media');if(e.image){const im=node('img');im.src='/api/image?path='+encodeURIComponent(e.image);im.alt=e.title;im.loading='lazy';im.addEventListener('error',()=>{im.remove();m.append(node('span','placeholder','Image unavailable'))});m.append(im)}else{const p=node('div','placeholder');p.append(node('span','', 'No vehicle image'));m.append(p)}return m}
-function vehicleCard(c,p,e){return put(btn('',()=>navigate({kind:'entry',category:c.id,page:p.id,entry:e.id}),'vehicle-card'),media(e),put(node('div','card-body'),node('strong','',e.title),node('div','card-meta',e.rank?'Minimum rank: '+e.rank:'No rank specified'),node('div','card-meta',p.name),node('span','card-link','View regulations →')))}
-function catalogue(c,pages,container){const toolbar=node('div','toolbar'),s=input(query,'Search by vehicle, year, rank or equipment…');s.className='search';s.type='search';const sel=select([['','All sections'],...pages.map(p=>[p.id,p.name])],filter);const results=node('div');put(toolbar,s,pages.length>1?sel:null);container.append(toolbar,results);function update(){query=s.value;filter=sel.value;const term=query.trim().toLowerCase();const matching=pages.filter(p=>!filter||p.id===filter).flatMap(p=>p.entries.map(e=>({p,e}))).filter(({p,e})=>[e.title,e.rank,p.name,e.body,...e.fields.map(f=>f.label+' '+f.text)].join(' ').toLowerCase().includes(term));results.replaceChildren(node('p','count',matching.length+' vehicle'+(matching.length===1?'':'s')),matching.length?put(node('div','catalogue'),...matching.map(({p,e})=>vehicleCard(c,p,e))):node('div','empty','No matching vehicles.'));}s.addEventListener('input',update);sel.addEventListener('change',update);update()}
+function vehicleCard(c,p,e){return put(btn('',()=>navigate({kind:'entry',category:c.id,page:p.id,entry:e.id}),'vehicle-card'),media(e),put(node('div','card-body'),node('strong','',e.title),node('div','card-meta',e.rank?'Minimum rank: '+rankName(e.rank):'No rank specified'),node('div','card-meta',p.name),node('span','card-link','View regulations →')))}
+function catalogue(c,pages,container){
+  const toolbar=node('div','toolbar'),s=input(query,'Search by vehicle, year, rank or equipment…');
+  s.className='search';s.type='search';s.setAttribute('aria-label','Search vehicles');
+  const sel=select([['','All sections'],['__my_rank','Vehicles for my rank'],...pages.map(p=>[p.id,p.name])],filter);
+  sel.setLabel('Filter vehicles');
+  const results=node('div');put(toolbar,s,sel);container.append(toolbar,results);
+  function update(){
+    query=s.value;filter=sel.value;const term=query.trim().toLowerCase(),myRank=nicknameRank(me.nickname||me.name),myFilter=filter==='__my_rank';
+    const matching=pages.filter(p=>!filter||myFilter||p.id===filter).flatMap(p=>p.entries.map(e=>({p,e})))
+      .filter(({e})=>!myFilter||meetsRank(myRank,e.rank))
+      .filter(({p,e})=>[e.title,e.rank,rankName(e.rank),p.name,e.body,...(e.fields||[]).map(f=>f.label+' '+f.text)].join(' ').toLowerCase().includes(term));
+    const note=myFilter?node('p','rank-filter-note',myRank<0?'Your FHP rank could not be identified from your Discord server nickname. Choose All sections to browse.':
+      'Showing vehicles at or below your rank ('+rankOrder[myRank][1]+'). Additional certifications, division permissions and vehicle-specific restrictions still apply.'):null;
+    results.replaceChildren(...[note,node('p','count',matching.length+' vehicle'+(matching.length===1?'':'s')),matching.length?put(node('div','catalogue'),...matching.map(({p,e})=>vehicleCard(c,p,e))):node('div','empty',myFilter?'No vehicles match your rank and search.':'No matching vehicles.')].filter(Boolean));
+  }
+  s.addEventListener('input',update);sel.addEventListener('change',update);update();
+}
 function sectionCard(c,p){return put(btn('',()=>navigate({kind:'page',category:c.id,page:p.id}),'section-card'),node('strong','',p.name),node('span','muted small',p.type==='vehicle'?p.entries.length+' vehicles':p.entries.length+' regulation'+(p.entries.length===1?'':'s')))}
 function categoryView(c){const root=$('content');const actions=[];if(can(c)){actions.push(btn('Add section',()=>pageEditor(c),'primary'),btn('Edit category',()=>categoryEditor(c)));if(perm.ootc&&c.id!=='main')actions.push(btn('Delete category',()=>remove({action:'category.delete',category:c.id},c.name,{kind:'category',category:'main'}),'danger'))}
 root.append(heading(c.name,c.id==='main'?'Vehicle handbook and department regulations':'Division regulations',actions));
 const textPages=c.pages.filter(p=>p.type==='text');if(textPages.length)root.append(put(node('div','section-grid'),...textPages.map(p=>sectionCard(c,p))));
 const vehiclePages=c.pages.filter(p=>p.type==='vehicle');if(vehiclePages.length){root.append(node('h2','','Vehicle Regulations'));catalogue(c,vehiclePages,root)}else if(!c.pages.length)root.append(node('div','empty','No regulation sections have been published yet.'))}
 function pageView(c,p){const root=$('content');const actions=[btn('Back',()=>navigate({kind:'category',category:c.id}))];if(can(c))actions.push(btn(p.type==='vehicle'?'Add vehicle':'Add regulation',()=>entryEditor(c,p),'primary'),btn('Edit section',()=>pageEditor(c,p)),btn('Delete section',()=>remove({action:'page.delete',category:c.id,page:p.id},p.name,{kind:'category',category:c.id}),'danger'));root.append(heading(p.name,c.name,actions));if(p.description)root.append(node('div','info-panel',p.description));if(p.type==='vehicle'){catalogue(c,[p],root);return}for(const e of p.entries){const a=put(node('div','actions'),btn('View',()=>navigate({kind:'entry',category:c.id,page:p.id,entry:e.id})));if(can(c))a.append(btn('Edit',()=>entryEditor(c,p,e)));root.append(put(node('div','info-panel text-entry'),put(node('div','heading'),node('h3','',e.title),a),node('div','',e.body)))}if(!p.entries.length&&!p.description)root.append(node('div','empty','No regulations published yet.'))}
-function entryView(c,p,e){const root=$('content');const actions=[btn('Back to vehicles',()=>navigate({kind:'page',category:c.id,page:p.id}))];if(can(c))actions.push(btn('Edit regulations',()=>entryEditor(c,p,e),'primary'),btn('Delete',()=>remove({action:'entry.delete',category:c.id,page:p.id,entry:e.id},e.title,{kind:'page',category:c.id,page:p.id}),'danger'));root.append(heading(e.title,[c.name,p.name,e.rank&&'Minimum rank: '+e.rank].filter(Boolean).join(' / '),actions));if(p.type==='vehicle'||e.image)root.append(put(node('div','detail-photo'),media(e)));if(e.body)root.append(node('div','note',e.body));if(e.fields?.length){const fields=e.fields.map(f=>put(node('div','reg-field '+f.status),put(node('h3'),node('span','',f.label),node('span','status '+f.status,labels[f.status]||'Information')),node('p','',f.text)));root.append(put(node('div','detail-grid'),...fields));if(!/trailer|canyon descender/i.test(e.title))root.append(node('p','muted small','ALPRs are permitted where the vehicle supports them.'))}}
+function entryView(c,p,e){const root=$('content');const actions=[btn('Back to vehicles',()=>navigate({kind:'page',category:c.id,page:p.id}))];if(can(c))actions.push(btn('Edit regulations',()=>entryEditor(c,p,e),'primary'),btn('Delete',()=>remove({action:'entry.delete',category:c.id,page:p.id,entry:e.id},e.title,{kind:'page',category:c.id,page:p.id}),'danger'));root.append(heading(e.title,[c.name,p.name,e.rank&&'Minimum rank: '+rankName(e.rank)].filter(Boolean).join(' / '),actions));if(p.type==='vehicle'||e.image)root.append(put(node('div','detail-photo'),media(e)));if(e.body)root.append(node('div','note',e.body));if(e.fields?.length){const fields=e.fields.map(f=>put(node('div','reg-field '+f.status),put(node('h3'),node('span','',f.label),node('span','status '+f.status,labels[f.status]||'Information')),node('p','',f.text)));root.append(put(node('div','detail-grid'),...fields));if(!/trailer|canyon descender/i.test(e.title))root.append(node('p','muted small','ALPRs are permitted where the vehicle supports them.'))}}
 function settingView(){const root=$('content');root.append(heading('Settings','Personal appearance preferences'));const a=node('div','setting-panel'),t=select([['dark','Dark'],['light','Light']],document.documentElement.dataset.theme),l=select([['glassy','Glassy'],['classic','Classic']],document.documentElement.dataset.look);t.addEventListener('change',()=>{localStorage.setItem('fhp-theme',t.value);theme()});l.addEventListener('change',()=>{localStorage.setItem('fhp-look',l.value);theme()});const bg=select([['page','Different background for each page'],['none','No background']],localStorage.getItem('fhp-background')==='none'?'none':'page');bg.addEventListener('change',()=>{localStorage.setItem('fhp-background',bg.value);chooseBackground()});a.append(node('h3','','Appearance'),label('Color mode',t),label('Interface style',l),label('Background',bg));root.append(a)}
 async function auditView(){const root=$('content');root.append(heading('Audit Logs','Office of the Colonel · Complete regulation revision history'));const results=node('div','muted','Loading audit logs…');root.append(results);try{const data=await api('audit?page='+auditPage);if(route.kind!=='audit')return;results.replaceChildren();for(const {sha,meta:m} of data.entries){results.append(put(node('div','audit-card'),put(node('div'),node('strong','',m.action.replaceAll('.',' — ')+' · '+m.label),node('p','',m.display+' (@'+m.username+') · '+m.actor),node('p','',new Date(m.at).toLocaleString())),btn('View changes',()=>auditDetail(sha))))}if(!data.entries.length)results.append(node('div','empty','No changes have been logged yet.'));results.append(put(node('div','pager'),auditPage>1&&btn('Previous',()=>{auditPage--;render()}),node('span','muted','Page '+auditPage),data.more&&btn('Next',()=>{auditPage++;render()})))}catch(e){results.textContent=e.message}}
-async function auditDetail(sha){const r=await api('audit/detail?sha='+sha),root=$('content');root.replaceChildren(heading(r.meta.label,r.meta.display+' · '+new Date(r.meta.at).toLocaleString(),[btn('Back to logs',()=>navigate({kind:'audit'})),btn('Restore before this change',async()=>{if(!confirm('Restore the entire regulations catalogue to its state before this change? All later changes will be rolled back, but remain in audit history.'))return;applyResponse(await api('audit/restore','POST',{sha,revision}));toast('Snapshot restored');navigate({kind:'audit'})},'danger')]));root.append(put(node('div','audit-diff'),put(node('div'),node('h3','','Before'),node('pre','',JSON.stringify(r.before,null,2))),put(node('div'),node('h3','','After'),node('pre','',JSON.stringify(r.after,null,2)))))}
-function render(){chooseBackground();side();const root=$('content');root.replaceChildren();const c=cat(route.category),p=page(c,route.page),e=p?.entries.find(x=>x.id===route.entry);$('breadcrumb').textContent=route.kind==='settings'?'Settings':route.kind==='audit'?'Audit Logs':[c?.name,p?.name].filter(Boolean).join(' / ');if(route.kind==='settings')return settingView();if(route.kind==='audit')return auditView().catch(err=>toast(err.message));if(!c){route={kind:'category',category:'main'};return render()}if(route.kind==='entry'&&e)return entryView(c,p,e);if(route.kind==='page'&&p)return pageView(c,p);categoryView(c)}
-const label=(name,control)=>put(node('label'),node('span','',name),control);
-function edit(title,fields,fn){$('edit-title').textContent=title;$('edit-fields').replaceChildren(...fields);$('edit-error').textContent='';editHandler=fn;$('editor').showModal()}
-$('close-editor').onclick=()=>$('editor').close();$('edit-form').addEventListener('submit',async e=>{e.preventDefault();$('save').disabled=true;$('edit-error').textContent='';try{const op=await editHandler();await save(op);$('editor').close();toast('Changes saved.');render()}catch(err){$('edit-error').textContent=err.message}finally{$('save').disabled=false}});
+async function auditDetail(sha){const r=await api('audit/detail?sha='+sha),root=$('content');root.replaceChildren(heading(r.meta.label,r.meta.display+' · '+new Date(r.meta.at).toLocaleString(),[btn('Back to logs',()=>navigate({kind:'audit'})),btn('Restore before this change',async()=>{if(!await confirmDialog('Restore previous regulations?','This restores the entire regulations catalogue to its state before this change. Later changes will be rolled back, but remain in audit history.','Restore snapshot'))return;applyResponse(await api('audit/restore','POST',{sha,revision}));toast('Snapshot restored');navigate({kind:'audit'})},'danger')]));root.append(put(node('div','audit-diff'),put(node('div'),node('h3','','Before'),node('pre','',JSON.stringify(r.before,null,2))),put(node('div'),node('h3','','After'),node('pre','',JSON.stringify(r.after,null,2)))))}
+function render(){activeDropdown?.close();chooseBackground();side();const root=$('content');root.replaceChildren();const c=cat(route.category),p=page(c,route.page),e=p?.entries.find(x=>x.id===route.entry);$('breadcrumb').textContent=route.kind==='settings'?'Settings':route.kind==='audit'?'Audit Logs':[c?.name,p?.name].filter(Boolean).join(' / ');if(route.kind==='settings')return settingView();if(route.kind==='audit')return auditView().catch(err=>toast(err.message));if(!c){route={kind:'category',category:'main'};return render()}if(route.kind==='entry'&&e)return entryView(c,p,e);if(route.kind==='page'&&p)return pageView(c,p);categoryView(c)}
+const label=(name,control)=>{if(control.setLabel){control.setLabel(name);return put(node('div','form-label'),node('span','',name),control)}return put(node('label'),node('span','',name),control)};
+function edit(title,fields,fn){activeDropdown?.close();$('edit-title').textContent=title;$('edit-fields').replaceChildren(...fields);$('edit-error').textContent='';editHandler=fn;$('editor').showModal()}
+$('editor').addEventListener('close',()=>activeDropdown?.close());$('close-editor').onclick=()=>$('editor').close();$('edit-form').addEventListener('submit',async e=>{e.preventDefault();$('save').disabled=true;$('edit-error').textContent='';try{const op=await editHandler();await save(op);$('editor').close();toast('Changes saved.');render()}catch(err){$('edit-error').textContent=err.message}finally{$('save').disabled=false}});
 async function save(op){applyResponse(await api('edit','POST',{...op,revision}))}
-async function remove(op,name,next){if(!confirm('Delete '+name+'? OOTC can restore it using audit history.'))return;await save(op);toast('Deleted.');navigate(next)}
+async function remove(op,name,next){if(!await confirmDialog('Delete '+name+'?','This will remove the selected item from the regulations portal. The Office of the Colonel can restore it using audit history.','Delete'))return;await save(op);toast('Deleted.');navigate(next)}
 function categoryEditor(c){const n=input(c?.name||'','Division name');const f=[label('Category name',n)];const roles=input((c?.roles||[]).join(', '),'Discord role IDs, separated by commas'),viewRoles=input((c?.viewRoles||[]).join(', '),'Discord member role IDs, separated by commas');if(perm.ootc&&c?.id!=='main')f.push(label('Editor role IDs (additional to environment roles)',roles),label('Member/view-only role IDs (additional to environment roles)',viewRoles));edit(c?'Edit category':'Create division',f,()=>({action:c?'category.update':'category.add',category:c?.id,name:n.value,...(perm.ootc?{roles:roles.value,viewRoles:viewRoles.value}:{})}))}
 function pageEditor(c,p){const n=input(p?.name||'','e.g. Uniform Regulations'),d=area(p?.description||''),t=select([['text','General regulations'],['vehicle','Vehicle catalogue']],p?.type||'text'),f=[label('Section name',n)];if(!p)f.push(label('Section type',t));f.push(label('Section description / general rules',d));edit(p?'Edit regulation section':'Add regulation section',f,()=>({action:p?'page.update':'page.add',category:c.id,page:p?.id,name:n.value,type:t.value,description:d.value}))}
-function fieldEditor(f={label:'',status:'required',text:''}){const item=node('div','field-edit'),n=input(f.label,'Label'),s=select(Object.entries(labels),f.status),t=area(f.text);put(item,put(node('div'),n,s,btn('Remove',()=>item.remove(),'danger')),t);item.read=()=>({label:n.value,status:s.value,text:t.value});return item}
+function fieldEditor(f={label:'',status:'required',text:''}){const item=node('div','field-edit'),n=input(f.label,'Label'),s=select(Object.entries(labels),f.status),t=area(f.text);s.setLabel('Requirement status');put(item,put(node('div'),n,s,btn('Remove',()=>item.remove(),'danger')),t);item.read=()=>({label:n.value,status:s.value,text:t.value});return item}
 async function imageToData(file){if(file.size>25000000)throw Error('Please select an image under 25 MB.');const im=new Image(),u=URL.createObjectURL(file);try{im.src=u;await im.decode();const scale=Math.min(1,1600/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));const ctx=cv.getContext('2d');ctx.fillStyle='#141414';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.83)}finally{URL.revokeObjectURL(u)}}
 function entryEditor(c,p,e){const n=input(e?.title||''),rank=input(e?.rank||''),b=area(e?.body||''),file=node('input'),rm=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';rm.type='checkbox';const f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];if(p.type==='vehicle')f.push(label('Minimum rank',rank));f.push(label('Regulation text / notes',b),label('Upload image',file));if(e?.image)f.push(label('Remove existing image',rm));
 const fields=node('div');if(p.type==='vehicle'){const initial=e?.fields||[{label:'Livery',status:'required',text:''},{label:'Lightbar',status:'choice',text:''},{label:'Optional',status:'optional',text:'ALPRs (if supported)'}];for(const v of initial)fields.append(fieldEditor(v));f.push(node('h3','','Equipment and lighting'),fields,btn('Add requirement',()=>fields.append(fieldEditor())))}edit(e?'Edit regulation':'Add regulation',f,async()=>({action:e?'entry.update':'entry.add',category:c.id,page:p.id,entry:e?.id,title:n.value,rank:rank.value,body:b.value,fields:[...fields.children].map(x=>x.read()),removeImage:rm.checked,...(file.files[0]?{image:await imageToData(file.files[0]),removeImage:false}:{})}))}
 $('menu').onclick=()=>$('sidebar').classList.toggle('open');
 (async()=>{try{me=await api('me')}catch(e){const err=new URLSearchParams(location.search).get('error');if(err)$('login-error').textContent=err==='membership'?'You must be a member of the FSRP Discord server.':'Discord verification failed. Please try again.';return}try{applyResponse(await api('state'));$('login').hidden=true;$('shell').hidden=false;render()}catch(e){$('login-error').textContent='Signed in, but the regulation store could not load: '+e.message}})();
+
 
 
 
