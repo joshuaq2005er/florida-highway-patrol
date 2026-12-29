@@ -3,7 +3,17 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FHP Regulations | Florida State Roleplay</title><link rel="icon" href="/fhp.png"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
 <body>
 <div id="login" class="login-screen">
-  <main class="login-panel"><img class="login-logo" src="/fhp.png" alt="FHP emblem"><h1>Florida Highway Patrol</h1><p class="subtitle">Regulations Portal</p><div id="login-error" role="alert"></div><a class="button primary login-button" href="/login">Continue with Discord</a><p class="muted small">Florida State Roleplay · Unofficial roleplay portal</p></main>
+  <main class="login-panel">
+  <img class="login-logo" src="/fhp.png" alt="Florida Highway Patrol emblem">
+  <h1 class="login-brand">FHP</h1>
+  <p class="login-kicker">Florida Highway Patrol · FSRP</p>
+  <h2 class="login-welcome">Welcome back</h2>
+  <p class="login-description">Sign in to access department regulations and your authorized divisions.</p>
+  <div id="login-error" role="alert"></div>
+  <a class="button primary login-button" href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.4a18 18 0 0 0-4.5-1.4l-.5 1a17 17 0 0 0-5.4 0l-.5-1a18 18 0 0 0-4.5 1.4C1.4 9.6.6 13.7 1 17.8a18 18 0 0 0 5.5 2.8l1.2-2a11 11 0 0 1-1.8-.9l.4-.3a13.3 13.3 0 0 0 11.4 0l.4.3a11 11 0 0 1-1.8.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.8-3.3-12.4ZM8.4 15.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7.2 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>Sign in with Discord</a>
+  <p class="login-note">Use your Discord account to continue.</p>
+  <p class="login-disclaimer">Unofficial Florida State Roleplay portal</p>
+</main>
 </div>
 <div id="shell" hidden>
   <aside id="sidebar"><div class="brand"><img src="/fhp.png" alt="FHP"><div><strong>Florida Highway Patrol</strong><span>Regulations Portal</span></div></div><nav id="navigation"></nav><div class="sidebar-bottom" id="footer-nav"></div></aside>
@@ -12,3 +22,4 @@
 <dialog id="editor"><form id="edit-form"><div class="dialog-head"><h2 id="edit-title"></h2><button type="button" id="close-editor" class="quiet">Close</button></div><div id="edit-fields"></div><div class="dialog-foot"><span id="edit-error" role="alert"></span><button type="submit" id="save" class="primary">Save changes</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>
+
