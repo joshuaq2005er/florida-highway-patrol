@@ -10,6 +10,226 @@ const base=new URL(E.BASE_URL).origin;
 if(E.SESSION_SECRET.length<32||!ids(E.OOTC_ROLE_IDS).length||!/^[-\w.]+\/[-\w.]+$/.test(E.GITHUB_DATA_REPO))throw Error('Invalid session secret, OOTC role IDs or data repository.');
 const config={ootc:ids(E.OOTC_ROLE_IDS),command:ids(E.COMMAND_ROLE_IDS),adu:ids(E.ADU_ROLE_IDS),ciu:ids(E.CIU_ROLE_IDS),members:{adu:ids(E.ADU_MEMBER_ROLE_IDS),ciu:ids(E.CIU_MEMBER_ROLE_IDS)}};
 const seed=JSON.parse(await readFile(new URL('./seed.json',import.meta.url),'utf8'));
+// Initial ADU rules, used once only; the live catalogue is always read from the data branch.
+const aduSeed={
+  "format": "fhp-adu-regulations-v1",
+  "section": "Vehicle Regulations",
+  "description": "These regulations specify which vehicles Aggressive Driving Unit personnel may operate and the equipment required. Failure to comply may result in disciplinary action. If equipment cannot be fitted, do not use it.\n\nRequired: all listed equipment is required. Choose one: select one of the listed options. Optional: equipment may be used. Not allowed: equipment is prohibited.\n\nSource: https://docs.google.com/document/d/1dEPmWKE28pg1r51chir9Qcwu09ig4B8YbrfzMhNWqkw/edit?tab=t.9d0zka46ooa2",
+  "entries": [
+    {
+      "rank": "ADU | Junior Trooper",
+      "title": "2011 Bullhorn Prancer Pursuit",
+      "body": "",
+      "fields": [
+        {
+          "label": "Livery",
+          "status": "required",
+          "text": "Florida Highway Patrol Ghosted Livery"
+        },
+        {
+          "label": "Main lighting",
+          "status": "choice",
+          "text": "Visor Lights | Rear Lightstick"
+        },
+        {
+          "label": "Lighting",
+          "status": "required",
+          "text": "Fender Lights, Tail light flashers, Fog Lights, Plate Lights"
+        },
+        {
+          "label": "Accessories",
+          "status": "choice",
+          "text": "Cage"
+        },
+        {
+          "label": "Accessories",
+          "status": "required",
+          "text": "Small Siderunners, Full Pushbar, LED Spotlight"
+        }
+      ]
+    },
+    {
+      "rank": "ADU | Junior Trooper",
+      "title": "2015 Bullhorn Prancer Pursuit",
+      "body": "",
+      "fields": [
+        {
+          "label": "Livery",
+          "status": "required",
+          "text": "Florida Highway Patrol Ghosted Livery"
+        },
+        {
+          "label": "Main lighting",
+          "status": "choice",
+          "text": "Visor Lights | Rear Lightstick"
+        },
+        {
+          "label": "Lighting",
+          "status": "required",
+          "text": "Fender Lights, Tail light flashers, Fog Lights, Plate Lights"
+        },
+        {
+          "label": "Accessories",
+          "status": "choice",
+          "text": "Cage"
+        },
+        {
+          "label": "Accessories",
+          "status": "optional",
+          "text": "Small Siderunners"
+        },
+        {
+          "label": "Accessories",
+          "status": "required",
+          "text": "Full Pushbar, LED Spotlight"
+        }
+      ]
+    },
+    {
+      "rank": "ADU | Trooper",
+      "title": "2015 Falcon Stallion 350",
+      "body": "",
+      "fields": [
+        {
+          "label": "Livery",
+          "status": "required",
+          "text": "Florida Highway Patrol Livery"
+        },
+        {
+          "label": "Main lighting",
+          "status": "choice",
+          "text": "Visor Lights | Rear Lightstick"
+        },
+        {
+          "label": "Lighting",
+          "status": "required",
+          "text": "Fender Lights, Tail light flashers, Fog Lights, Plate Lights"
+        },
+        {
+          "label": "Accessories",
+          "status": "required",
+          "text": "Full Pushbar, Grappler"
+        },
+        {
+          "label": "Accessories",
+          "status": "optional",
+          "text": "Small Siderunners"
+        },
+        {
+          "label": "Accessories",
+          "status": "prohibited",
+          "text": "LED Spotlight"
+        }
+      ]
+    },
+    {
+      "rank": "ADU | Sergeant",
+      "title": "2011 Chevlon Amigo LZR",
+      "body": "",
+      "fields": [
+        {
+          "label": "Livery",
+          "status": "required",
+          "text": "Florida Highway Patrol Ghosted Livery"
+        },
+        {
+          "label": "Main lighting",
+          "status": "choice",
+          "text": "Visor Lights | Rear Lightstick"
+        },
+        {
+          "label": "Lighting",
+          "status": "required",
+          "text": "Fender Lights, Tail light flashers, Fog Lights, Plate Lights"
+        },
+        {
+          "label": "Accessories",
+          "status": "required",
+          "text": "Full Pushbar, Grappler"
+        },
+        {
+          "label": "Accessories",
+          "status": "optional",
+          "text": "Small Siderunners"
+        },
+        {
+          "label": "Accessories",
+          "status": "prohibited",
+          "text": "LED Spotlight"
+        }
+      ]
+    },
+    {
+      "rank": "ADU | Sergeant",
+      "title": "2020 Bullhorn Prancer Pursuit Widebody",
+      "body": "Approval noted in the source: OOTC approval | ADU Directorship approval. Both liveries are marked required in the source; confirm the correct livery with ADU leadership before use.",
+      "fields": [
+        {
+          "label": "Livery",
+          "status": "required",
+          "text": "Florida Highway Patrol Livery Ghosted, Florida Highway Patrol Livery"
+        },
+        {
+          "label": "Main lighting",
+          "status": "choice",
+          "text": "Visor Lights | Rear Lightstick"
+        },
+        {
+          "label": "Lighting",
+          "status": "required",
+          "text": "Fender Lights, Tail light flashers, Fog Lights, Plate Lights"
+        },
+        {
+          "label": "Accessories",
+          "status": "required",
+          "text": "Full Pushbar, Grappler"
+        },
+        {
+          "label": "Accessories",
+          "status": "optional",
+          "text": "Small Siderunners"
+        },
+        {
+          "label": "Accessories",
+          "status": "prohibited",
+          "text": "LED Spotlight"
+        }
+      ]
+    },
+    {
+      "rank": "ADU | Captain",
+      "title": "2022 Bullhorn Determinator SFP Fury",
+      "body": "Approval noted in the source: OOTC approval | ADU Directorship approval.",
+      "fields": [
+        {
+          "label": "Livery",
+          "status": "required",
+          "text": "Florida Highway Patrol"
+        },
+        {
+          "label": "Lightbar",
+          "status": "choice",
+          "text": "Visor Lights"
+        },
+        {
+          "label": "Rear lights",
+          "status": "choice",
+          "text": "Rear Light Stick, Small Rear Lightstick, Spoiler Lights"
+        },
+        {
+          "label": "Other lights",
+          "status": "optional",
+          "text": "Headlight Lights, Fog Lights, Side Window Lights, Tail Light Flashers"
+        },
+        {
+          "label": "Equipment",
+          "status": "required",
+          "text": "Cage, Full Pushbar, Laptop"
+        }
+      ]
+    }
+  ]
+};
 const branch=E.GITHUB_DATA_BRANCH||'data', repo='/repos/'+E.GITHUB_DATA_REPO;
 const headers={'Authorization':'Bearer '+E.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'FSRP-FHP-Regulations'};
 async function gh(path,{method='GET',body,raw=false,missing=false}={}){
@@ -33,6 +253,41 @@ async function commitState(revision,next,meta,image){
   const c=await gh('/git/commits',{method:'POST',body:{message:'FHP-AUDIT\n'+JSON.stringify(meta),tree:t.sha,parents:[revision]}});
   await gh('/git/refs/heads/'+encodeURIComponent(branch),{method:'PATCH',body:{sha:c.sha,force:false}});
   return c.sha;
+}
+// One-time, atomic import; subsequent edits and deletions stay exactly as saved.
+function planAduImport(state,actor,data){
+  if(!actor.ootc||state._migrations?.aduVehiclesV1)return null;
+  const existing=state.categories.find(c=>c.id==='adu')?.pages.find(p=>p.id==='adu-vehicle'&&p.type==='vehicle');
+  if(!existing)return null;
+  let next=state;
+  const names=new Set(existing.entries.map(e=>e.title.trim().toLowerCase()));
+  for(const entry of data.entries){
+    const key=entry.title.trim().toLowerCase();
+    if(names.has(key))continue;
+    next=apply(next,actor,{action:'entry.add',category:'adu',page:existing.id,...entry}).next;
+    names.add(key);
+  }
+  if(!existing.description?.trim()&&data.description){
+    next=apply(next,actor,{action:'page.update',category:'adu',page:existing.id,name:existing.name,description:data.description}).next;
+  }
+  next=structuredClone(next);
+  next._migrations={...next._migrations,aduVehiclesV1:true};
+  return next;
+}
+async function ensureAduImport(snapshot,u){
+  const actor=permissions(snapshot.state,u.roles,config);
+  const next=planAduImport(snapshot.state,actor,aduSeed);
+  if(!next)return snapshot;
+  try{
+    const revision=await commitState(snapshot.revision,next,metaFor(u,'adu.import','adu/adu-vehicle','Initial ADU vehicle regulations'));
+    return {revision,state:next};
+  }catch(err){
+    // Another concurrent request may have completed the same import. Never overwrite it.
+    if(err.status!==409)throw err;
+    const latest=await current();
+    if(latest.state._migrations?.aduVehiclesV1)return latest;
+    throw err;
+  }
 }
 const hmac=s=>createHmac('sha256',E.SESSION_SECRET).update(s).digest('base64url');
 const signed=o=>{const s=Buffer.from(JSON.stringify(o)).toString('base64url');return s+'.'+hmac(s)};
@@ -117,7 +372,7 @@ const app=http.createServer(async(req,res)=>{
     const u=await auth(req,req.method!=='GET');
     if(path==='/api/me'&&req.method==='GET')return json(res,200,{id:u.id,name:u.name,username:u.username,nickname:u.nickname,avatar:u.avatar});
     if(path==='/api/state'&&req.method==='GET'){
-      const {revision,state}=await current(),perm=permissions(state,u.roles,config);
+      const {revision,state}=await ensureAduImport(await current(),u),perm=permissions(state,u.roles,config);
       return json(res,200,{revision,state:visibleState(state,perm),perm});
     }
     if(path==='/api/image'&&req.method==='GET'){
@@ -152,6 +407,8 @@ const app=http.createServer(async(req,res)=>{
       if(path==='/api/audit/restore'&&req.method==='POST'){
         const op=await body(req);if(op.revision!==revision)fail(409,'Regulations changed. Refresh and try again.');
         const {c,meta}=await auditedCommit(op.sha),previous=c.parents[0]?await stateAt(c.parents[0].sha):seed;
+        // Keep migration flags even when restoring older content, so deleted regulations stay deleted.
+        previous._migrations={...previous._migrations,...state._migrations};
         const newRevision=await commitState(revision,previous,metaFor(u,'restore','all','Restore snapshot before '+meta.label));
         const restoredPerm=permissions(previous,u.roles,config);
         return json(res,200,{revision:newRevision,state:visibleState(previous,restoredPerm),perm:restoredPerm});
@@ -161,6 +418,7 @@ const app=http.createServer(async(req,res)=>{
   }catch(err){if(path==='/callback'){console.error('OAuth callback:',err.status||500);return redirect(res,'/?error='+(err.status===403?'membership':'verification'),[cookie('fhp_oauth','',0)])}if(!(err instanceof HttpError))console.error(err.message);if(!res.headersSent)json(res,err.status||500,{error:err.status?err.message:'Unexpected server error. Try again.'});else res.end()}
 });
 app.listen(Number(E.PORT)||3000,'0.0.0.0',()=>console.log('FHP Regulations listening'));
+
 
 
 
