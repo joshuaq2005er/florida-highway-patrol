@@ -1,10 +1,10 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
-import {createHmac,randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
+import {createHmac,createHash,createCipheriv,createDecipheriv,randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
 import {apply,permissions,ids,HttpError,fail,targetAt} from './model.mjs';
 try{process.loadEnvFile()}catch(e){if(e.code!=='ENOENT')throw e}
 const E=process.env;
-const required=['BASE_URL','DISCORD_CLIENT_ID','DISCORD_CLIENT_SECRET','DISCORD_BOT_TOKEN','DISCORD_GUILD_ID','SESSION_SECRET','OOTC_ROLE_IDS','GITHUB_DATA_REPO','GITHUB_TOKEN'];
+const required=['BASE_URL','DISCORD_CLIENT_ID','DISCORD_CLIENT_SECRET','DISCORD_GUILD_ID','SESSION_SECRET','OOTC_ROLE_IDS','GITHUB_DATA_REPO','GITHUB_TOKEN'];
 for(const k of required)if(!E[k])throw Error('Missing '+k);
 const base=new URL(E.BASE_URL).origin;
 if(E.SESSION_SECRET.length<32||!ids(E.OOTC_ROLE_IDS).length||!/^[-\w.]+\/[-\w.]+$/.test(E.GITHUB_DATA_REPO))throw Error('Invalid session secret, OOTC role IDs or data repository.');
@@ -37,20 +37,42 @@ async function commitState(revision,next,meta,image){
 const hmac=s=>createHmac('sha256',E.SESSION_SECRET).update(s).digest('base64url');
 const signed=o=>{const s=Buffer.from(JSON.stringify(o)).toString('base64url');return s+'.'+hmac(s)};
 function unsign(s){try{const [v,sig]=String(s||'').split('.');if(!v||!sig||sig.length!==hmac(v).length||!timingSafeEqual(Buffer.from(sig),Buffer.from(hmac(v))))return null;const o=JSON.parse(Buffer.from(v,'base64url'));return o.exp>Date.now()?o:null}catch{return null}}
+// Encrypt the user's Discord access token in an authenticated, HttpOnly session cookie.
+const sessionKey=createHash('sha256').update('fhp-oauth-session-v1\0'+E.SESSION_SECRET).digest();
+function sealSession(o){
+  const iv=randomBytes(12), cipher=createCipheriv('aes-256-gcm',sessionKey,iv);
+  cipher.setAAD(Buffer.from('fhp-session-v1'));
+  const encrypted=Buffer.concat([cipher.update(JSON.stringify(o),'utf8'),cipher.final()]);
+  return [iv,cipher.getAuthTag(),encrypted].map(v=>v.toString('base64url')).join('.');
+}
+function openSession(value){
+  try{
+    const parts=String(value||'').split('.');
+    if(parts.length!==3)return null;
+    const [iv,tag,encrypted]=parts.map(v=>Buffer.from(v,'base64url'));
+    if(iv.length!==12||tag.length!==16)return null;
+    const decipher=createDecipheriv('aes-256-gcm',sessionKey,iv);
+    decipher.setAAD(Buffer.from('fhp-session-v1'));decipher.setAuthTag(tag);
+    const o=JSON.parse(Buffer.concat([decipher.update(encrypted),decipher.final()]).toString('utf8'));
+    return o.exp>Date.now()&&typeof o.token==='string'&&o.token?o:null;
+  }catch{return null}
+}
 const cookies=r=>Object.fromEntries((r.headers.cookie||'').split(';').map(v=>v.trim().split(/=(.*)/s)).filter(a=>a.length>1).map(a=>[a[0],a[1]]));
 const cookie=(name,value,maxAge)=>name+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+maxAge+(base.startsWith('https:')?'; Secure':'');
 function json(res,code,data){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
 function redirect(res,to,cs=[]){res.writeHead(302,{'Location':to,'Set-Cookie':cs,'Cache-Control':'no-store'});res.end()}
 const memberCache=new Map();
-async function member(uid,fresh=false){
-  const cached=memberCache.get(uid);if(!fresh&&cached?.until>Date.now())return cached.member;
-  const r=await fetch('https://discord.com/api/v10/guilds/'+E.DISCORD_GUILD_ID+'/members/'+uid,{headers:{Authorization:'Bot '+E.DISCORD_BOT_TOKEN},signal:AbortSignal.timeout(12000)});
-  if(r.status===404){memberCache.delete(uid);fail(403,'FSRP Discord server membership is required.')}
+async function member(uid,token,fresh=false){
+  const key=uid+':'+createHash('sha256').update(token).digest('hex');
+  const cached=memberCache.get(key);if(!fresh&&cached?.until>Date.now())return cached.member;
+  const r=await fetch('https://discord.com/api/v10/users/@me/guilds/'+encodeURIComponent(E.DISCORD_GUILD_ID)+'/member',{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(12000)});
+  if(r.status===404||r.status===403){memberCache.delete(key);fail(403,'FSRP Discord server membership and authorization are required.')}
+  if(r.status===401){memberCache.delete(key);fail(401,'Discord authorization expired. Sign in again.')}
   if(!r.ok)fail(503,'Discord verification is temporarily unavailable.');
-  const m=await r.json();if(!Array.isArray(m.roles))fail(503,'Discord verification failed.');
-  if(memberCache.size>2000)memberCache.clear();memberCache.set(uid,{member:m,until:Date.now()+15000});return m;
+  const m=await r.json();if(!Array.isArray(m.roles)||(m.user?.id&&m.user.id!==uid))fail(503,'Discord verification failed.');
+  if(memberCache.size>2000)memberCache.clear();memberCache.set(key,{member:m,until:Date.now()+15000});return m;
 }
-async function auth(req,fresh=false){const u=unsign(cookies(req).fhp_session);if(!u||!/^\d{15,22}$/.test(u.id))fail(401,'Sign in with Discord first.');const m=await member(u.id,fresh);return {id:u.id,name:m.nick||m.user?.global_name||m.user?.username||u.name,username:m.user?.username||u.name,roles:m.roles}}
+async function auth(req,fresh=false){const u=openSession(cookies(req).fhp_session);if(!u||!/^\d{15,22}$/.test(u.id))fail(401,'Sign in with Discord first.');const m=await member(u.id,u.token,fresh);return {id:u.id,name:m.nick||m.user?.global_name||m.user?.username||u.name,username:m.user?.username||u.name,roles:m.roles}}
 async function body(req){let n=0;const parts=[];for await(const chunk of req){n+=chunk.length;if(n>3500000)fail(413,'Upload is too large.');parts.push(chunk)}try{return JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{fail(400,'Invalid JSON.')}}
 function imageData(op){if(!op.image)return null;const m=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(op.image);if(!m)fail(400,'Select a JPEG, PNG or WebP image.');const b=Buffer.from(m[2],'base64');if(b.length>2000000||b.length<16)fail(400,'Image must be under 2 MB.');const ok=m[1]==='jpeg'?b[0]===255&&b[1]===216:m[1]==='png'?b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP';if(!ok)fail(400,'Invalid image data.');return {buffer:b,path:'images/'+randomUUID()+'.'+(m[1]==='jpeg'?'jpg':m[1])}}
 function metaFor(u,action,target,label){return {actor:u.id,username:u.username,display:u.name,action,target,label,at:new Date().toISOString()}}
@@ -66,16 +88,19 @@ const app=http.createServer(async(req,res)=>{
     if(path==='/health')return json(res,200,{ok:true});
     if(path==='/login'&&req.method==='GET'){
       const state=randomBytes(32).toString('hex'),v=signed({state,exp:Date.now()+600000});
-      return redirect(res,'https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:E.DISCORD_CLIENT_ID,redirect_uri:base+'/callback',response_type:'code',scope:'identify',state}),[cookie('fhp_oauth',v,600)]);
+      return redirect(res,'https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:E.DISCORD_CLIENT_ID,redirect_uri:base+'/callback',response_type:'code',scope:'identify guilds.members.read',state}),[cookie('fhp_oauth',v,600)]);
     }
     if(path==='/callback'&&req.method==='GET'){
       const s=unsign(cookies(req).fhp_oauth);
       if(!s||s.state!==url.searchParams.get('state')||!url.searchParams.get('code'))return redirect(res,'/?error=verification',[cookie('fhp_oauth','',0)]);
       const tok=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:E.DISCORD_CLIENT_ID,client_secret:E.DISCORD_CLIENT_SECRET,grant_type:'authorization_code',code:url.searchParams.get('code'),redirect_uri:base+'/callback'}),signal:AbortSignal.timeout(12000)});
       if(!tok.ok)return redirect(res,'/?error=verification',[cookie('fhp_oauth','',0)]);
-      const t=await tok.json();const ur=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+t.access_token},signal:AbortSignal.timeout(12000)});
-      if(!ur.ok)fail(401,'Discord verification failed.');const u=await ur.json();await member(u.id,true);
-      return redirect(res,'/',[cookie('fhp_oauth','',0),cookie('fhp_session',signed({id:u.id,name:u.username,exp:Date.now()+43200000}),43200)]);
+      const t=await tok.json();if(typeof t.access_token!=='string'||!t.access_token)fail(401,'Discord authorization failed.');const ur=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+t.access_token},signal:AbortSignal.timeout(12000)});
+      if(!ur.ok)fail(401,'Discord verification failed.');const u=await ur.json();if(!/^\d{15,22}$/.test(u.id))fail(401,'Discord verification failed.');
+      await member(u.id,t.access_token,true);
+      const age=Math.min(43200,Math.floor(Number(t.expires_in))-30);
+      if(!Number.isFinite(age)||age<=0)fail(401,'Discord authorization expired.');
+      return redirect(res,'/',[cookie('fhp_oauth','',0),cookie('fhp_session',sealSession({id:u.id,name:u.username,token:t.access_token,exp:Date.now()+age*1000}),age)]);
     }
     if(!path.startsWith('/api/'))fail(404,'Not found.');
     if(req.method!=='GET'&&req.headers.origin!==base)fail(403,'Invalid origin.');
@@ -126,3 +151,4 @@ const app=http.createServer(async(req,res)=>{
   }catch(err){if(path==='/callback'){console.error('OAuth callback:',err.status||500);return redirect(res,'/?error='+(err.status===403?'membership':'verification'),[cookie('fhp_oauth','',0)])}if(!(err instanceof HttpError))console.error(err.message);if(!res.headersSent)json(res,err.status||500,{error:err.status?err.message:'Unexpected server error. Try again.'});else res.end()}
 });
 app.listen(Number(E.PORT)||3000,'0.0.0.0',()=>console.log('FHP Regulations listening'));
+
