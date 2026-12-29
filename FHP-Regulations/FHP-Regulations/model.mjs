@@ -9,7 +9,20 @@ export function permissions(state,roles,config){
   const editable=state.categories.filter(c=>ootc||(c.id!=='main'&&[...(config[c.id]||[]),...(c.roles||[])].some(id=>roles.includes(id)))).map(c=>c.id);
   const command=(config.command||[]).some(id=>roles.includes(id));
   const visible=state.categories.filter(c=>c.id==='main'||ootc||command||editable.includes(c.id)||[...(config.members?.[c.id]||[]),...(c.viewRoles||[])].some(id=>roles.includes(id))).map(c=>c.id);
-  return {ootc,command,editable,visible};
+  const roleLabels=[],rankedEditors=[],rankedMembers=[],knownIds=new Set();
+  const match=(roleIds)=>{const found=roleIds.filter(id=>roles.includes(id));found.forEach(id=>knownIds.add(id));return found.length>0};
+  if(match(config.ootc||[]))roleLabels.push('OOTC');
+  if(match(config.command||[]))roleLabels.push('Command Staff');
+  for(const c of state.categories){
+    if(c.id==='main')continue;
+    if(match([...(config[c.id]||[]),...(c.roles||[])]))rankedEditors.push(c.name+' — Editor');
+    if(match([...(config.members?.[c.id]||[]),...(c.viewRoles||[])]))rankedMembers.push(c.name+' — Member');
+  }
+  roleLabels.push(...rankedEditors,...rankedMembers);
+  if(!roleLabels.length)roleLabels.push('FSRP Member');
+  const highestPortalRole=roleLabels[0];
+  const otherRoleIds=[...new Set(roles)].filter(id=>/^\d{15,22}$/.test(id)&&!knownIds.has(id));
+  return {ootc,command,editable,visible,roleLabels,highestPortalRole,otherRoleIds};
 }
 export function apply(state,actor,op,imagePath){
   const next=structuredClone(state), c=next.categories.find(x=>x.id===op.category), p=c?.pages.find(x=>x.id===op.page), e=p?.entries.find(x=>x.id===op.entry);
@@ -62,4 +75,5 @@ export function targetAt(state,path){
 }
 
 export function visibleState(state,perm){const safe=structuredClone(state);safe.categories=safe.categories.filter(c=>perm.visible.includes(c.id));if(!perm.ootc)for(const c of safe.categories){delete c.roles;delete c.viewRoles}return safe;}
+
 
