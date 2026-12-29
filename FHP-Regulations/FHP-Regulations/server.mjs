@@ -72,19 +72,28 @@ async function member(uid,token,fresh=false){
   const m=await r.json();if(!Array.isArray(m.roles)||(m.user?.id&&m.user.id!==uid))fail(503,'Discord verification failed.');
   if(memberCache.size>2000)memberCache.clear();memberCache.set(key,{member:m,until:Date.now()+15000});return m;
 }
-async function auth(req,fresh=false){const u=openSession(cookies(req).fhp_session);if(!u||!/^\d{15,22}$/.test(u.id))fail(401,'Sign in with Discord first.');const m=await member(u.id,u.token,fresh);return {id:u.id,name:m.nick||m.user?.global_name||m.user?.username||u.name,username:m.user?.username||u.name,roles:m.roles}}
+function discordAvatar(uid,member,user){
+  const valid=v=>typeof v==='string'&&/^(?:a_)?[a-f0-9]{32}$/i.test(v);
+  if(valid(member.avatar)&&/^\d{15,22}$/.test(E.DISCORD_GUILD_ID))return 'https://cdn.discordapp.com/guilds/'+E.DISCORD_GUILD_ID+'/users/'+uid+'/avatars/'+member.avatar+'.png?size=128';
+  const a=member.user?.avatar||user.avatar;
+  if(valid(a))return 'https://cdn.discordapp.com/avatars/'+uid+'/'+a+'.png?size=128';
+  const d=member.user?.discriminator||user.discriminator;
+  const index=d&&/^\d{4}$/.test(d)&&d!=='0000'?Number(d)%5:Number((BigInt(uid)>>22n)%6n);
+  return 'https://cdn.discordapp.com/embed/avatars/'+index+'.png';
+}
+async function auth(req,fresh=false){const u=openSession(cookies(req).fhp_session);if(!u||!/^\d{15,22}$/.test(u.id))fail(401,'Sign in with Discord first.');const m=await member(u.id,u.token,fresh);return {id:u.id,name:m.nick||m.user?.global_name||m.user?.username||u.name,username:m.user?.username||u.name,nickname:m.nick||null,avatar:discordAvatar(u.id,m,u),roles:m.roles}}
 async function body(req){let n=0;const parts=[];for await(const chunk of req){n+=chunk.length;if(n>3500000)fail(413,'Upload is too large.');parts.push(chunk)}try{return JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{fail(400,'Invalid JSON.')}}
 function imageData(op){if(!op.image)return null;const m=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(op.image);if(!m)fail(400,'Select a JPEG, PNG or WebP image.');const b=Buffer.from(m[2],'base64');if(b.length>2000000||b.length<16)fail(400,'Image must be under 2 MB.');const ok=m[1]==='jpeg'?b[0]===255&&b[1]===216:m[1]==='png'?b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP';if(!ok)fail(400,'Invalid image data.');return {buffer:b,path:'images/'+randomUUID()+'.'+(m[1]==='jpeg'?'jpg':m[1])}}
 function metaFor(u,action,target,label){return {actor:u.id,username:u.username,display:u.name,action,target,label,at:new Date().toISOString()}}
 function parseMeta(c){try{return c.commit.message.startsWith('FHP-AUDIT\n')?JSON.parse(c.commit.message.slice(10)):null}catch{return null}}
 function ancestorCommitSha(s){if(!/^[a-f0-9]{40}$/.test(s))fail(400,'Invalid revision.');return s}
 async function auditedCommit(sha){const c=await gh('/commits/'+ancestorCommitSha(sha));const meta=parseMeta(c);if(!meta)fail(404,'Audit entry not found.');return {c,meta}}
-const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/fhp.png':['fhp.png','image/png']};
+const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/fhp.png':['fhp.png','image/png'],'/background.png':['background.png','image/png'],'/background-2.png':['background-2.png','image/png'],'/background-3.png':['background-3.png','image/png'],'/background-4.png':['background-4.png','image/png'],'/background-5.png':['background-5.png','image/png']};
 const app=http.createServer(async(req,res)=>{
-  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://discord.com");
+  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://discord.com");
   const url=new URL(req.url,base), path=url.pathname;
   try{
-    if(req.method==='GET'&&assets[path]){const [name,type]=assets[path];res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});return res.end(await readFile(new URL('./public/'+name,import.meta.url)))}
+    if(req.method==='GET'&&Object.hasOwn(assets,path)){const [name,type]=assets[path];let contents;try{contents=await readFile(new URL('./public/'+name,import.meta.url))}catch(err){if(err.code==='ENOENT')fail(404,'Not found.');throw err}res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});return res.end(contents)}
     if(path==='/health')return json(res,200,{ok:true});
     if(path==='/login'&&req.method==='GET'){
       const state=randomBytes(32).toString('hex'),v=signed({state,exp:Date.now()+600000});
@@ -100,13 +109,13 @@ const app=http.createServer(async(req,res)=>{
       await member(u.id,t.access_token,true);
       const age=Math.min(43200,Math.floor(Number(t.expires_in))-30);
       if(!Number.isFinite(age)||age<=0)fail(401,'Discord authorization expired.');
-      return redirect(res,'/',[cookie('fhp_oauth','',0),cookie('fhp_session',sealSession({id:u.id,name:u.username,token:t.access_token,exp:Date.now()+age*1000}),age)]);
+      return redirect(res,'/',[cookie('fhp_oauth','',0),cookie('fhp_session',sealSession({id:u.id,name:u.username,avatar:u.avatar||null,discriminator:u.discriminator||null,token:t.access_token,exp:Date.now()+age*1000}),age)]);
     }
     if(!path.startsWith('/api/'))fail(404,'Not found.');
     if(req.method!=='GET'&&req.headers.origin!==base)fail(403,'Invalid origin.');
     if(path==='/api/logout'&&req.method==='POST'){res.setHeader('Set-Cookie',cookie('fhp_session','',0));return json(res,200,{ok:true})}
     const u=await auth(req,req.method!=='GET');
-    if(path==='/api/me'&&req.method==='GET')return json(res,200,{id:u.id,name:u.name,username:u.username});
+    if(path==='/api/me'&&req.method==='GET')return json(res,200,{id:u.id,name:u.name,username:u.username,nickname:u.nickname,avatar:u.avatar});
     if(path==='/api/state'&&req.method==='GET'){
       const {revision,state}=await current(),perm=permissions(state,u.roles,config);
       return json(res,200,{revision,state:visibleState(state,perm),perm});
@@ -152,5 +161,6 @@ const app=http.createServer(async(req,res)=>{
   }catch(err){if(path==='/callback'){console.error('OAuth callback:',err.status||500);return redirect(res,'/?error='+(err.status===403?'membership':'verification'),[cookie('fhp_oauth','',0)])}if(!(err instanceof HttpError))console.error(err.message);if(!res.headersSent)json(res,err.status||500,{error:err.status?err.message:'Unexpected server error. Try again.'});else res.end()}
 });
 app.listen(Number(E.PORT)||3000,'0.0.0.0',()=>console.log('FHP Regulations listening'));
+
 
 
