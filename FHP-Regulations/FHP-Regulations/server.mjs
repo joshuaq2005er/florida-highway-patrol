@@ -1,14 +1,14 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createHmac,createHash,createCipheriv,createDecipheriv,randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
-import {apply,permissions,ids,HttpError,fail,targetAt} from './model.mjs';
+import {apply,permissions,ids,HttpError,fail,targetAt,visibleState} from './model.mjs';
 try{process.loadEnvFile()}catch(e){if(e.code!=='ENOENT')throw e}
 const E=process.env;
 const required=['BASE_URL','DISCORD_CLIENT_ID','DISCORD_CLIENT_SECRET','DISCORD_GUILD_ID','SESSION_SECRET','OOTC_ROLE_IDS','GITHUB_DATA_REPO','GITHUB_TOKEN'];
 for(const k of required)if(!E[k])throw Error('Missing '+k);
 const base=new URL(E.BASE_URL).origin;
 if(E.SESSION_SECRET.length<32||!ids(E.OOTC_ROLE_IDS).length||!/^[-\w.]+\/[-\w.]+$/.test(E.GITHUB_DATA_REPO))throw Error('Invalid session secret, OOTC role IDs or data repository.');
-const config={ootc:ids(E.OOTC_ROLE_IDS),adu:ids(E.ADU_ROLE_IDS),ciu:ids(E.CIU_ROLE_IDS)};
+const config={ootc:ids(E.OOTC_ROLE_IDS),command:ids(E.COMMAND_ROLE_IDS),adu:ids(E.ADU_ROLE_IDS),ciu:ids(E.CIU_ROLE_IDS),members:{adu:ids(E.ADU_MEMBER_ROLE_IDS),ciu:ids(E.CIU_MEMBER_ROLE_IDS)}};
 const seed=JSON.parse(await readFile(new URL('./seed.json',import.meta.url),'utf8'));
 const branch=E.GITHUB_DATA_BRANCH||'data', repo='/repos/'+E.GITHUB_DATA_REPO;
 const headers={'Authorization':'Bearer '+E.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'FSRP-FHP-Regulations'};
@@ -109,12 +109,13 @@ const app=http.createServer(async(req,res)=>{
     if(path==='/api/me'&&req.method==='GET')return json(res,200,{id:u.id,name:u.name,username:u.username});
     if(path==='/api/state'&&req.method==='GET'){
       const {revision,state}=await current(),perm=permissions(state,u.roles,config);
-      if(!perm.ootc)for(const c of state.categories)delete c.roles;
-      return json(res,200,{revision,state,perm});
+      return json(res,200,{revision,state:visibleState(state,perm),perm});
     }
     if(path==='/api/image'&&req.method==='GET'){
       const file=url.searchParams.get('path')||'';if(!/^images\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(file))fail(404,'Image not found.');
-      const b=await gh('/contents/'+file+'?ref='+encodeURIComponent(branch),{raw:true,missing:true});if(!b)fail(404,'Image not found.');
+      const {state,revision}=await current(),perm=permissions(state,u.roles,config);
+      if(!perm.ootc&&!state.categories.some(c=>perm.visible.includes(c.id)&&c.pages.some(p=>p.entries.some(e=>e.image===file))))fail(404,'Image not found.');
+      const b=await gh('/contents/'+file+'?ref='+encodeURIComponent(revision),{raw:true,missing:true});if(!b)fail(404,'Image not found.');
       res.writeHead(200,{'Content-Type':file.endsWith('.jpg')?'image/jpeg':file.endsWith('.png')?'image/png':'image/webp','Cache-Control':'private, max-age=120'});return res.end(b);
     }
     if(req.method==='POST'&&path==='/api/edit'){
@@ -125,8 +126,7 @@ const app=http.createServer(async(req,res)=>{
       const {next,target,label}=apply(state,perm,op,image?.path);
       const newRevision=await commitState(revision,next,metaFor(u,op.action,target,label),image);
       const updatedPerm=permissions(next,u.roles,config);
-      if(!updatedPerm.ootc)for(const c of next.categories)delete c.roles;
-      return json(res,200,{revision:newRevision,state:next,perm:updatedPerm});
+      return json(res,200,{revision:newRevision,state:visibleState(next,updatedPerm),perm:updatedPerm});
     }
     if(path.startsWith('/api/audit')){
       const {state,revision}=await current();if(!permissions(state,u.roles,config).ootc)fail(403,'OOTC access required.');
@@ -144,11 +144,13 @@ const app=http.createServer(async(req,res)=>{
         const op=await body(req);if(op.revision!==revision)fail(409,'Regulations changed. Refresh and try again.');
         const {c,meta}=await auditedCommit(op.sha),previous=c.parents[0]?await stateAt(c.parents[0].sha):seed;
         const newRevision=await commitState(revision,previous,metaFor(u,'restore','all','Restore snapshot before '+meta.label));
-        return json(res,200,{revision:newRevision,state:previous,perm:permissions(previous,u.roles,config)});
+        const restoredPerm=permissions(previous,u.roles,config);
+        return json(res,200,{revision:newRevision,state:visibleState(previous,restoredPerm),perm:restoredPerm});
       }
     }
     fail(404,'Not found.');
   }catch(err){if(path==='/callback'){console.error('OAuth callback:',err.status||500);return redirect(res,'/?error='+(err.status===403?'membership':'verification'),[cookie('fhp_oauth','',0)])}if(!(err instanceof HttpError))console.error(err.message);if(!res.headersSent)json(res,err.status||500,{error:err.status?err.message:'Unexpected server error. Try again.'});else res.end()}
 });
 app.listen(Number(E.PORT)||3000,'0.0.0.0',()=>console.log('FHP Regulations listening'));
+
 
