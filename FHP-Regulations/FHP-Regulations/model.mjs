@@ -7,20 +7,22 @@ export const ids=s=>String(s??'').split(/[,\s]+/).filter(x=>/^\d{15,22}$/.test(x
 export function permissions(state,roles,config){
   const ootc=config.ootc.some(id=>roles.includes(id));
   const editable=state.categories.filter(c=>ootc||(c.id!=='main'&&[...(config[c.id]||[]),...(c.roles||[])].some(id=>roles.includes(id)))).map(c=>c.id);
-  return {ootc,editable};
+  const command=(config.command||[]).some(id=>roles.includes(id));
+  const visible=state.categories.filter(c=>c.id==='main'||ootc||command||editable.includes(c.id)||[...(config.members?.[c.id]||[]),...(c.viewRoles||[])].some(id=>roles.includes(id))).map(c=>c.id);
+  return {ootc,command,editable,visible};
 }
 export function apply(state,actor,op,imagePath){
   const next=structuredClone(state), c=next.categories.find(x=>x.id===op.category), p=c?.pages.find(x=>x.id===op.page), e=p?.entries.find(x=>x.id===op.entry);
   const action=String(op.action);
   if(action==='category.add'){
     if(!actor.ootc)fail(403,'OOTC only.');
-    const item={id:randomUUID(),name:title(op.name),roles:ids(op.roles),pages:[]};
+    const item={id:randomUUID(),name:title(op.name),roles:ids(op.roles),viewRoles:ids(op.viewRoles),pages:[]};
     next.categories.push(item);return {next,target:item.id,label:item.name};
   }
   if(!c)fail(404,'Category not found.');
   if(!actor.editable.includes(c.id))fail(403,'You cannot edit this category.');
   if(action==='category.update'){
-    c.name=title(op.name);if(actor.ootc&&op.roles!==undefined&&c.id!=='main')c.roles=ids(op.roles);
+    c.name=title(op.name);if(actor.ootc&&c.id!=='main'){if(op.roles!==undefined)c.roles=ids(op.roles);if(op.viewRoles!==undefined)c.viewRoles=ids(op.viewRoles)}
     return {next,target:c.id,label:c.name};
   }
   if(action==='category.delete'){
@@ -58,3 +60,6 @@ export function targetAt(state,path){
   if(!p)return cat||null;const page=cat?.pages.find(x=>x.id===p);
   return e?page?.entries.find(x=>x.id===e)||null:page||null;
 }
+
+export function visibleState(state,perm){const safe=structuredClone(state);safe.categories=safe.categories.filter(c=>perm.visible.includes(c.id));if(!perm.ootc)for(const c of safe.categories){delete c.roles;delete c.viewRoles}return safe;}
+
