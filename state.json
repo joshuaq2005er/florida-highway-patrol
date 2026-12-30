@@ -79,6 +79,7 @@
               "id": "v-2zbo19i7v1sl-2",
               "title": "2019 Falcon Interceptor Utility",
               "rank": "Probationary Trooper",
+              "body": "",
               "fields": [
                 {
                   "label": "Livery",
@@ -116,8 +117,19 @@
                   "text": "Halogen Spotlight, Siderunners, Unmarked Horn & Plates"
                 }
               ],
-              "body": "",
-              "image": null
+              "image": "images/00c92ac4-ead8-4279-b5cb-7d1dac773236.jpg",
+              "imageFrame": {
+                "fit": "cover",
+                "zoom": 1.1,
+                "x": 0.22831050228310482,
+                "y": 0.3157364346755795
+              },
+              "detailImageFrame": {
+                "fit": "cover",
+                "zoom": 1,
+                "x": 0.012227614425730837,
+                "y": 0.27736801419284773
+              }
             },
             {
               "id": "v-2zbo19i7v1sl-3",
