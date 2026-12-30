@@ -169,8 +169,33 @@ $('identity').addEventListener('click',()=>{const p=$('profile-panel');if(!p.hid
 document.addEventListener('pointerdown',e=>{if(!$('profile-panel').hidden&&!e.target.closest('.profile-root'))closeProfile()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profile-panel').hidden){closeProfile();$('identity').focus()}});
 function heading(title,sub,actions=[]){const left=put(node('div'),node('h1','',title),sub&&node('p','subtitle',sub));return put(node('div','heading'),left,put(node('div','actions'),...actions))}
-function media(e){const m=node('div','vehicle-media');if(e.image){const im=node('img');im.src='/api/image?path='+encodeURIComponent(e.image);im.alt=e.title;im.loading='lazy';im.addEventListener('error',()=>{im.remove();m.append(node('span','placeholder','Image unavailable'))});m.append(im)}else{const p=node('div','placeholder');p.append(node('span','', 'No vehicle image'));m.append(p)}return m}
-function vehicleCard(c,p,e){return put(btn('',()=>navigate({kind:'entry',category:c.id,page:p.id,entry:e.id}),'vehicle-card'),media(e),put(node('div','card-body'),node('strong','',e.title),node('div','card-meta',e.rank?'Minimum rank: '+rankName(e.rank):'No rank specified'),node('div','card-meta',p.name),node('span','card-link','View regulations →')))}
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+function normalizeFrame(value,defaultFit='contain'){
+  const num=(v,fallback,min,max)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,min,max):fallback;
+  return {fit:value?.fit==='cover'?'cover':value?.fit==='contain'?'contain':defaultFit,
+    zoom:num(value?.zoom,1,1,3),x:num(value?.x,0,-1,1),y:num(value?.y,0,-1,1)};
+}
+function frameLayout(width,height,value){
+  if(!width||!height)return {w:1,h:1,left:0,top:0};
+  const f=normalizeFrame(value),r=width/height/(16/9),fit=f.fit==='cover'?Math.max:Math.min;
+  const w=fit(1,r)*f.zoom,h=fit(1,1/r)*f.zoom;
+  return {w,h,left:(1-w)/2+Math.abs(1-w)/2*f.x,top:(1-h)/2+Math.abs(1-h)/2*f.y};
+}
+function applyImageFrame(img,value){
+  if(!img.naturalWidth||!img.naturalHeight)return;
+  const l=frameLayout(img.naturalWidth,img.naturalHeight,value);
+  img.style.width=l.w*100+'%';img.style.height=l.h*100+'%';img.style.left=l.left*100+'%';img.style.top=l.top*100+'%';
+}
+function media(e,card=false){
+  const m=node('div','vehicle-media');
+  if(e.image){
+    const im=node('img');im.src='/api/image?path='+encodeURIComponent(e.image);im.alt=e.title;im.loading='lazy';
+    if(card&&e.imageFrame){m.classList.add('framed-media');im.addEventListener('load',()=>applyImageFrame(im,e.imageFrame));if(im.complete)applyImageFrame(im,e.imageFrame)}
+    im.addEventListener('error',()=>{im.remove();m.append(node('span','placeholder','Image unavailable'))});m.append(im);
+  }else m.append(put(node('div','placeholder'),node('span','','No vehicle image')));
+  return m;
+}
+function vehicleCard(c,p,e){return put(btn('',()=>navigate({kind:'entry',category:c.id,page:p.id,entry:e.id}),'vehicle-card'),media(e,true),put(node('div','card-body'),node('strong','',e.title),node('div','card-meta',e.rank?'Minimum rank: '+rankName(e.rank):'No rank specified'),node('div','card-meta',p.name),node('span','card-link','View regulations →')))}
 function catalogue(c,pages,container){
   const toolbar=node('div','toolbar'),s=input(query,'Search by vehicle, year, rank or equipment…');
   s.className='search';s.type='search';s.setAttribute('aria-label','Search vehicles');
@@ -226,21 +251,62 @@ function clipboardImage(clipboard){
   }
   return Array.from(clipboard.files||[]).find(file=>file.type.startsWith('image/'))||null;
 }
-function imagePicker(existing,remove){
+function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionName,storedFrame){
   const editor=$('editor'),box=node('div','image-picker'),zone=node('div','image-paste-zone'),status=node('p','image-paste-status muted small');
   const file=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Choose an image file');
   zone.tabIndex=0;zone.setAttribute('role','group');zone.setAttribute('aria-label','Paste an image from your clipboard');
   status.setAttribute('role','status');
-  const preview=node('div','image-paste-preview'),img=node('img');img.alt='Selected image preview';preview.hidden=true;
+  const preview=node('div',vehicle?'image-framing-preview':'image-paste-preview'),img=node('img');img.alt='Image preview';preview.hidden=true;
   const clear=btn('Clear selected image',()=>clearSelection(),'quiet image-paste-clear');clear.hidden=true;
-  put(preview,img);put(zone,node('strong','','Paste an image'),node('span','muted small','Copy an image or screenshot, then press Ctrl + V (Cmd + V on Mac).'));
+  put(zone,node('strong','','Paste an image'),node('span','muted small','Copy an image or screenshot, then press Ctrl + V (Cmd + V on Mac).'));
   put(box,zone,file,status,preview,clear);
-  let selected=null,previewUrl=null;
+  let selected=null,previewUrl=null,frame=normalizeFrame(storedFrame),drag=null;
+  const mediaBox=node('div','vehicle-media framed-media crop-media'),card=node('div','vehicle-card crop-preview-card');
+  const caption=node('strong'),rankCaption=node('div','card-meta'),controlPanel=node('div','crop-controls');
+  const fitControl=select([['contain','Fit entire image'],['cover','Fill card (crop)']],frame.fit);fitControl.setLabel('Image fit');
+  const slider=(min,max,step,name)=>{const el=node('input');el.type='range';el.min=min;el.max=max;el.step=step;el.setAttribute('aria-label',name);return el};
+  const zoom=slider(100,300,1,'Image zoom'),horizontal=slider(-100,100,1,'Horizontal position'),vertical=slider(-100,100,1,'Vertical position'),zoomValue=node('span','crop-value');
+  const reset=btn('Reset framing',()=>{frame=normalizeFrame(null,selected?'cover':(storedFrame?.fit||'contain'));refreshFrame()},'quiet crop-reset');
+  function textPreview(){caption.textContent=titleControl.value||'Vehicle name';rankCaption.textContent=rankControl.value?'Minimum rank: '+rankName(rankControl.value):'No rank specified'}
+  if(vehicle){
+    put(mediaBox,img);
+    put(card,mediaBox,put(node('div','card-body'),caption,rankCaption,node('div','card-meta',sectionName),node('span','card-link','View regulations →')));
+    put(controlPanel,label('Image fit',fitControl),put(node('label','crop-range'),put(node('span','crop-range-label'),node('span','','Zoom'),zoomValue),zoom),put(node('label','crop-range'),node('span','','Horizontal position'),horizontal),put(node('label','crop-range'),node('span','','Vertical position'),vertical),reset);
+    put(preview,node('span','crop-preview-heading','Vehicle card preview'),card,node('p','muted small crop-hint','Drag the image to reposition it, or use the controls below.'),controlPanel);
+    titleControl.addEventListener('input',textPreview);rankControl.addEventListener('input',textPreview);textPreview();
+  }else put(preview,img);
+  function refreshFrame(){
+    fitControl.value=frame.fit;zoom.value=Math.round(frame.zoom*100);zoomValue.textContent=zoom.value+'%';
+    horizontal.value=Math.round(frame.x*100);vertical.value=Math.round(frame.y*100);
+    if(vehicle)applyImageFrame(img,frame);
+  }
+  fitControl.addEventListener('change',()=>{frame.fit=fitControl.value;refreshFrame()});
+  zoom.addEventListener('input',()=>{frame.zoom=Number(zoom.value)/100;refreshFrame()});
+  horizontal.addEventListener('input',()=>{frame.x=Number(horizontal.value)/100;refreshFrame()});
+  vertical.addEventListener('input',()=>{frame.y=Number(vertical.value)/100;refreshFrame()});
+  mediaBox.addEventListener('pointerdown',event=>{
+    if(!img.naturalWidth||!img.naturalHeight||event.button!==0)return;
+    event.preventDefault();const rect=mediaBox.getBoundingClientRect();
+    drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:frame.x,y:frame.y,rect,layout:frameLayout(img.naturalWidth,img.naturalHeight,frame)};
+    mediaBox.setPointerCapture(event.pointerId);mediaBox.classList.add('dragging');
+  });
+  mediaBox.addEventListener('pointermove',event=>{
+    if(!drag||drag.id!==event.pointerId)return;
+    const dx=Math.abs(1-drag.layout.w)*drag.rect.width/2,dy=Math.abs(1-drag.layout.h)*drag.rect.height/2;
+    if(dx>0.5)frame.x=clamp(drag.x+(event.clientX-drag.startX)/dx,-1,1);
+    if(dy>0.5)frame.y=clamp(drag.y+(event.clientY-drag.startY)/dy,-1,1);
+    refreshFrame();
+  });
+  function finishDrag(){drag=null;mediaBox.classList.remove('dragging')}
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])mediaBox.addEventListener(type,finishDrag);
+  img.addEventListener('load',refreshFrame);
+  img.addEventListener('error',()=>{if(img.getAttribute('src')){status.textContent='Image could not be previewed. Choose another image if needed.';status.classList.add('image-paste-error')}});
   function resetUrl(){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}img.removeAttribute('src')}
   function clearSelection(){
-    selected=null;file.value='';resetUrl();preview.hidden=true;clear.hidden=true;
-    status.textContent=existing?'The existing image will be kept unless you remove it.':'No image selected.';
-    status.classList.remove('image-paste-error');
+    selected=null;file.value='';resetUrl();clear.hidden=true;frame=normalizeFrame(storedFrame);
+    if(existing&&!remove.checked){preview.hidden=false;img.src='/api/image?path='+encodeURIComponent(existing);status.textContent=vehicle?'Adjust the existing image below, or replace it.':'The existing image will be kept unless you remove it.'}
+    else{preview.hidden=true;status.textContent=existing?'The existing image will be removed when you save.':'No image selected.'}
+    status.classList.remove('image-paste-error');refreshFrame();
   }
   function choose(candidate,fromClipboard=false){
     if(!candidate)return;
@@ -249,20 +315,21 @@ function imagePicker(existing,remove){
     }
     if(candidate.size>25000000){file.value='';status.textContent='Please select an image under 25 MB.';status.classList.add('image-paste-error');return}
     if(fromClipboard)file.value='';
-    resetUrl();selected=candidate;remove.checked=false;previewUrl=URL.createObjectURL(candidate);img.src=previewUrl;
+    resetUrl();selected=candidate;remove.checked=false;frame=normalizeFrame(null,vehicle?'cover':'contain');previewUrl=URL.createObjectURL(candidate);img.src=previewUrl;
     preview.hidden=false;clear.hidden=false;status.classList.remove('image-paste-error');status.textContent=(fromClipboard?'Clipboard image ready to save.':(candidate.name||'Image')+' ready to save.');
+    refreshFrame();
   }
   function onPaste(event){const candidate=clipboardImage(event.clipboardData);if(!candidate)return;event.preventDefault();choose(candidate,true)}
   file.addEventListener('change',()=>{if(file.files[0])choose(file.files[0])});
-  remove.addEventListener('change',()=>{if(remove.checked){clearSelection();status.textContent='The existing image will be removed when you save.'}});
+  remove.addEventListener('change',clearSelection);
   editor.addEventListener('paste',onPaste);
   editor.addEventListener('close',()=>{editor.removeEventListener('paste',onPaste);resetUrl();selected=null},{once:true});
   clearSelection();
-  return {box,get selected(){return selected}};
+  return {box,get selected(){return selected},get frame(){return vehicle&&!remove.checked&&(selected||existing)?normalizeFrame(frame):undefined}};
 }
 function entryEditor(c,p,e){
   const n=input(e?.title||''),rank=input(e?.rank||''),b=area(e?.body||''),rm=node('input');rm.type='checkbox';
-  const picker=imagePicker(e?.image,rm),f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];
+  const picker=imagePicker(e?.image,rm,p.type==='vehicle',n,rank,p.name,e?.imageFrame),f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];
   if(p.type==='vehicle')f.push(label('Minimum rank',rank));
   f.push(label('Regulation text / notes',b),put(node('div','form-label'),node('span','','Vehicle or regulation image'),picker.box));
   if(e?.image)f.push(label('Remove existing image',rm));
@@ -273,12 +340,13 @@ function entryEditor(c,p,e){
     f.push(node('h3','','Equipment and lighting'),fields,btn('Add requirement',()=>fields.append(fieldEditor())));
   }
   edit(e?'Edit regulation':'Add regulation',f,async()=>{
-    const selected=picker.selected;
-    return {action:e?'entry.update':'entry.add',category:c.id,page:p.id,entry:e?.id,title:n.value,rank:rank.value,body:b.value,fields:[...fields.children].map(x=>x.read()),removeImage:rm.checked,...(selected?{image:await imageToData(selected),removeImage:false}:{})};
+    const selected=picker.selected,framing=picker.frame;
+    return {action:e?'entry.update':'entry.add',category:c.id,page:p.id,entry:e?.id,title:n.value,rank:rank.value,body:b.value,fields:[...fields.children].map(x=>x.read()),removeImage:rm.checked,...(framing?{imageFrame:framing}:{}),...(selected?{image:await imageToData(selected),removeImage:false}:{})};
   });
 }
 $('menu').onclick=()=>$('sidebar').classList.toggle('open');
 (async()=>{try{me=await api('me')}catch(e){const err=new URLSearchParams(location.search).get('error');if(err)$('login-error').textContent=err==='membership'?'You must be a member of the FSRP Discord server.':'Discord verification failed. Please try again.';return}try{applyResponse(await api('state'));$('login').hidden=true;$('shell').hidden=false;render()}catch(e){$('login-error').textContent='Signed in, but the regulation store could not load: '+e.message}})();
+
 
 
 
