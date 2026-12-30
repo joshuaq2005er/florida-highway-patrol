@@ -64,6 +64,8 @@ export function apply(state,actor,op,imagePath){
       if(item.image){
         const framing=op.imageFrame!==undefined?op.imageFrame:(imagePath?undefined:e?.imageFrame);
         if(framing!==undefined)item.imageFrame=normalizeImageFrame(framing);
+        const detailFraming=op.detailImageFrame!==undefined?op.detailImageFrame:(imagePath?undefined:e?.detailImageFrame);
+        if(detailFraming!==undefined)item.detailImageFrame=normalizeImageFrame(detailFraming);
       }
       if(!Array.isArray(op.fields)||op.fields.length>40)fail(400,'Invalid fields.');
       item.fields=op.fields.map(f=>({label:title(f.label),status:['required','choice','optional','prohibited','info'].includes(f.status)?f.status:'info',text:string(f.text,3000)}));
@@ -84,6 +86,7 @@ export function targetAt(state,path){
 }
 
 export function visibleState(state,perm){const safe=structuredClone(state);safe.categories=safe.categories.filter(c=>perm.visible.includes(c.id));if(!perm.ootc)for(const c of safe.categories){delete c.roles;delete c.viewRoles}return safe;}
+
 
 
 
