@@ -218,10 +218,68 @@ function categoryEditor(c){const n=input(c?.name||'','Division name');const f=[l
 function pageEditor(c,p){const n=input(p?.name||'','e.g. Uniform Regulations'),d=area(p?.description||''),t=select([['text','General regulations'],['vehicle','Vehicle catalogue']],p?.type||'text'),f=[label('Section name',n)];if(!p)f.push(label('Section type',t));f.push(label('Section description / general rules',d));edit(p?'Edit regulation section':'Add regulation section',f,()=>({action:p?'page.update':'page.add',category:c.id,page:p?.id,name:n.value,type:t.value,description:d.value}))}
 function fieldEditor(f={label:'',status:'required',text:''}){const item=node('div','field-edit'),n=input(f.label,'Label'),s=select(Object.entries(labels),f.status),t=area(f.text);s.setLabel('Requirement status');put(item,put(node('div'),n,s,btn('Remove',()=>item.remove(),'danger')),t);item.read=()=>({label:n.value,status:s.value,text:t.value});return item}
 async function imageToData(file){if(file.size>25000000)throw Error('Please select an image under 25 MB.');const im=new Image(),u=URL.createObjectURL(file);try{im.src=u;await im.decode();const scale=Math.min(1,1600/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));const ctx=cv.getContext('2d');ctx.fillStyle='#141414';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.83)}finally{URL.revokeObjectURL(u)}}
-function entryEditor(c,p,e){const n=input(e?.title||''),rank=input(e?.rank||''),b=area(e?.body||''),file=node('input'),rm=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';rm.type='checkbox';const f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];if(p.type==='vehicle')f.push(label('Minimum rank',rank));f.push(label('Regulation text / notes',b),label('Upload image',file));if(e?.image)f.push(label('Remove existing image',rm));
-const fields=node('div');if(p.type==='vehicle'){const initial=e?.fields||[{label:'Livery',status:'required',text:''},{label:'Lightbar',status:'choice',text:''},{label:'Optional',status:'optional',text:'ALPRs (if supported)'}];for(const v of initial)fields.append(fieldEditor(v));f.push(node('h3','','Equipment and lighting'),fields,btn('Add requirement',()=>fields.append(fieldEditor())))}edit(e?'Edit regulation':'Add regulation',f,async()=>({action:e?'entry.update':'entry.add',category:c.id,page:p.id,entry:e?.id,title:n.value,rank:rank.value,body:b.value,fields:[...fields.children].map(x=>x.read()),removeImage:rm.checked,...(file.files[0]?{image:await imageToData(file.files[0]),removeImage:false}:{})}))}
+// Clipboard and file selection share the same image compression and permanent upload.
+function clipboardImage(clipboard){
+  if(!clipboard)return null;
+  for(const item of Array.from(clipboard.items||[])){
+    if(item.kind==='file'&&item.type.startsWith('image/')){const file=item.getAsFile();if(file)return file}
+  }
+  return Array.from(clipboard.files||[]).find(file=>file.type.startsWith('image/'))||null;
+}
+function imagePicker(existing,remove){
+  const editor=$('editor'),box=node('div','image-picker'),zone=node('div','image-paste-zone'),status=node('p','image-paste-status muted small');
+  const file=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Choose an image file');
+  zone.tabIndex=0;zone.setAttribute('role','group');zone.setAttribute('aria-label','Paste an image from your clipboard');
+  status.setAttribute('role','status');
+  const preview=node('div','image-paste-preview'),img=node('img');img.alt='Selected image preview';preview.hidden=true;
+  const clear=btn('Clear selected image',()=>clearSelection(),'quiet image-paste-clear');clear.hidden=true;
+  put(preview,img);put(zone,node('strong','','Paste an image'),node('span','muted small','Copy an image or screenshot, then press Ctrl + V (Cmd + V on Mac).'));
+  put(box,zone,file,status,preview,clear);
+  let selected=null,previewUrl=null;
+  function resetUrl(){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}img.removeAttribute('src')}
+  function clearSelection(){
+    selected=null;file.value='';resetUrl();preview.hidden=true;clear.hidden=true;
+    status.textContent=existing?'The existing image will be kept unless you remove it.':'No image selected.';
+    status.classList.remove('image-paste-error');
+  }
+  function choose(candidate,fromClipboard=false){
+    if(!candidate)return;
+    if(!/^image\/(png|jpeg|webp)$/i.test(candidate.type)&&!(candidate.type===''&&/\.(png|jpe?g|webp)$/i.test(candidate.name||''))){
+      file.value='';status.textContent='Please use a PNG, JPEG or WebP image.';status.classList.add('image-paste-error');return;
+    }
+    if(candidate.size>25000000){file.value='';status.textContent='Please select an image under 25 MB.';status.classList.add('image-paste-error');return}
+    if(fromClipboard)file.value='';
+    resetUrl();selected=candidate;remove.checked=false;previewUrl=URL.createObjectURL(candidate);img.src=previewUrl;
+    preview.hidden=false;clear.hidden=false;status.classList.remove('image-paste-error');status.textContent=(fromClipboard?'Clipboard image ready to save.':(candidate.name||'Image')+' ready to save.');
+  }
+  function onPaste(event){const candidate=clipboardImage(event.clipboardData);if(!candidate)return;event.preventDefault();choose(candidate,true)}
+  file.addEventListener('change',()=>{if(file.files[0])choose(file.files[0])});
+  remove.addEventListener('change',()=>{if(remove.checked){clearSelection();status.textContent='The existing image will be removed when you save.'}});
+  editor.addEventListener('paste',onPaste);
+  editor.addEventListener('close',()=>{editor.removeEventListener('paste',onPaste);resetUrl();selected=null},{once:true});
+  clearSelection();
+  return {box,get selected(){return selected}};
+}
+function entryEditor(c,p,e){
+  const n=input(e?.title||''),rank=input(e?.rank||''),b=area(e?.body||''),rm=node('input');rm.type='checkbox';
+  const picker=imagePicker(e?.image,rm),f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];
+  if(p.type==='vehicle')f.push(label('Minimum rank',rank));
+  f.push(label('Regulation text / notes',b),put(node('div','form-label'),node('span','','Vehicle or regulation image'),picker.box));
+  if(e?.image)f.push(label('Remove existing image',rm));
+  const fields=node('div');
+  if(p.type==='vehicle'){
+    const initial=e?.fields||[{label:'Livery',status:'required',text:''},{label:'Lightbar',status:'choice',text:''},{label:'Optional',status:'optional',text:'ALPRs (if supported)'}];
+    for(const v of initial)fields.append(fieldEditor(v));
+    f.push(node('h3','','Equipment and lighting'),fields,btn('Add requirement',()=>fields.append(fieldEditor())));
+  }
+  edit(e?'Edit regulation':'Add regulation',f,async()=>{
+    const selected=picker.selected;
+    return {action:e?'entry.update':'entry.add',category:c.id,page:p.id,entry:e?.id,title:n.value,rank:rank.value,body:b.value,fields:[...fields.children].map(x=>x.read()),removeImage:rm.checked,...(selected?{image:await imageToData(selected),removeImage:false}:{})};
+  });
+}
 $('menu').onclick=()=>$('sidebar').classList.toggle('open');
 (async()=>{try{me=await api('me')}catch(e){const err=new URLSearchParams(location.search).get('error');if(err)$('login-error').textContent=err==='membership'?'You must be a member of the FSRP Discord server.':'Discord verification failed. Please try again.';return}try{applyResponse(await api('state'));$('login').hidden=true;$('shell').hidden=false;render()}catch(e){$('login-error').textContent='Signed in, but the regulation store could not load: '+e.message}})();
+
 
 
 
