@@ -211,3 +211,13 @@ select option,select optgroup{color:var(--select-text);background:var(--select-b
 #edit-fields label.remove-image-control{display:flex;align-items:center;justify-content:flex-start;gap:9px;font-size:13px;color:var(--muted);font-weight:500;cursor:pointer}
 #edit-fields label.remove-image-control input{width:16px;height:16px;margin:0;accent-color:var(--gold);flex:none}
 @media(max-width:480px){.crop-controls{justify-content:center;gap:5px;padding:5px}.crop-tool{padding:5px 7px}.crop-reset{margin-left:0}}
+
+
+/* Independent framing for the card (16:9) and the regulation page (2:1). */
+.detail-photo .vehicle-media.framed-media{aspect-ratio:2/1;border:0}
+.crop-mode-group{display:flex;justify-self:center;gap:3px;align-items:center;padding:3px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;max-width:100%;margin:2px 0}
+.crop-mode-button{font-size:12px;font-weight:600;min-height:33px;padding:7px 12px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:7px}
+.crop-mode-button:hover{color:var(--text);background:var(--panel)}
+.crop-mode-button[aria-pressed=true]{color:var(--text);background:var(--panel);border-color:var(--border)}
+.crop-preview-card.detail-frame-mode{width:min(100%,680px)}
+.crop-preview-card.detail-frame-mode .vehicle-media.framed-media{aspect-ratio:2/1;border-bottom:0}
