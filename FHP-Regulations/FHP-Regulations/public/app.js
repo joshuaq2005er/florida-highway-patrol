@@ -175,22 +175,23 @@ function normalizeFrame(value,defaultFit='contain'){
   return {fit:value?.fit==='cover'?'cover':value?.fit==='contain'?'contain':defaultFit,
     zoom:num(value?.zoom,1,1,3),x:num(value?.x,0,-1,1),y:num(value?.y,0,-1,1)};
 }
-function frameLayout(width,height,value){
+function frameLayout(width,height,value,aspect=16/9){
   if(!width||!height)return {w:1,h:1,left:0,top:0};
-  const f=normalizeFrame(value),r=width/height/(16/9),fit=f.fit==='cover'?Math.max:Math.min;
+  const f=normalizeFrame(value),r=width/height/aspect,fit=f.fit==='cover'?Math.max:Math.min;
   const w=fit(1,r)*f.zoom,h=fit(1,1/r)*f.zoom;
   return {w,h,left:(1-w)/2+Math.abs(1-w)/2*f.x,top:(1-h)/2+Math.abs(1-h)/2*f.y};
 }
-function applyImageFrame(img,value){
+function applyImageFrame(img,value,aspect=16/9){
   if(!img.naturalWidth||!img.naturalHeight)return;
-  const l=frameLayout(img.naturalWidth,img.naturalHeight,value);
+  const l=frameLayout(img.naturalWidth,img.naturalHeight,value,aspect);
   img.style.width=l.w*100+'%';img.style.height=l.h*100+'%';img.style.left=l.left*100+'%';img.style.top=l.top*100+'%';
 }
 function media(e,card=false){
   const m=node('div','vehicle-media');
   if(e.image){
     const im=node('img');im.src='/api/image?path='+encodeURIComponent(e.image);im.alt=e.title;im.loading='lazy';
-    if(card&&e.imageFrame){m.classList.add('framed-media');im.addEventListener('load',()=>applyImageFrame(im,e.imageFrame));if(im.complete)applyImageFrame(im,e.imageFrame)}
+    const framing=card?e.imageFrame:e.detailImageFrame,aspect=card?16/9:2;
+    if(framing){m.classList.add('framed-media');im.addEventListener('load',()=>applyImageFrame(im,framing,aspect));if(im.complete)applyImageFrame(im,framing,aspect)}
     im.addEventListener('error',()=>{im.remove();m.append(node('span','placeholder','Image unavailable'))});m.append(im);
   }else m.append(put(node('div','placeholder'),node('span','','No vehicle image')));
   return m;
@@ -251,7 +252,7 @@ function clipboardImage(clipboard){
   }
   return Array.from(clipboard.files||[]).find(file=>file.type.startsWith('image/'))||null;
 }
-function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionName,storedFrame){
+function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionName,storedFrame,storedDetailFrame){
   const editor=$('editor'),box=node('div','image-picker'),zone=node('div','image-paste-zone'),status=node('p','image-paste-status muted small');
   const file=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Choose an image file');
   zone.tabIndex=0;zone.setAttribute('role','group');zone.setAttribute('aria-label','Paste an image from your clipboard');
@@ -260,34 +261,47 @@ function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionNam
   const clear=btn('Undo selection',()=>clearSelection(),'quiet image-paste-clear');clear.hidden=true;
   put(zone,node('strong','','Paste an image'),node('span','muted small','Copy an image or screenshot, then press Ctrl + V (Cmd + V on Mac).'));
   put(box,zone,file,put(node('div','image-selection-row'),status,clear),preview);
-  let selected=null,previewUrl=null,frame=normalizeFrame(storedFrame),drag=null;
+  let selected=null,previewUrl=null,drag=null,mode='card';
+  let frames={card:normalizeFrame(storedFrame),detail:normalizeFrame(storedDetailFrame)},frame=frames[mode];
+  const aspect=()=>mode==='card'?16/9:2;
   const mediaBox=node('div','vehicle-media framed-media crop-media'),card=node('div','vehicle-card crop-preview-card');
   const caption=node('strong'),rankCaption=node('div','card-meta'),controlPanel=node('div','crop-controls');
+  const cardBody=put(node('div','card-body'),caption,rankCaption,node('div','card-meta',sectionName),node('span','card-link','View regulations →'));
+  const cardMode=btn('Vehicle card',()=>switchMode('card'),'crop-mode-button'),detailMode=btn('Regulation page',()=>switchMode('detail'),'crop-mode-button');
+  const modeBar=put(node('div','crop-mode-group'),cardMode,detailMode);modeBar.setAttribute('role','group');modeBar.setAttribute('aria-label','Image preview to edit');
+  function switchMode(next){
+    mode=next;frame=frames[mode];drag=null;mediaBox.classList.remove('dragging');refreshFrame();
+  }
+  function replaceFrame(next){frames[mode]=next;frame=next}
   const fitButton=btn('Fit',()=>{frame.fit='contain';refreshFrame()},'crop-tool');
   const fillButton=btn('Fill',()=>{frame.fit='cover';refreshFrame()},'crop-tool');
-  fitButton.title='Fit the entire image in the card';fillButton.title='Fill the card, cropping excess edges';
+  fitButton.title='Fit the entire image';fillButton.title='Fill the frame, cropping excess edges';
   const zoomValue=node('output','crop-value');
   zoomValue.setAttribute('aria-label','Zoom percentage');
   function adjustZoom(delta){frame.zoom=clamp(Math.round((frame.zoom+delta)*100)/100,1,3);refreshFrame()}
   const minus=btn('−',()=>adjustZoom(-.1),'crop-tool crop-zoom-btn'),plus=btn('+',()=>adjustZoom(.1),'crop-tool crop-zoom-btn');
   minus.setAttribute('aria-label','Zoom out');plus.setAttribute('aria-label','Zoom in');
   minus.title='Zoom out 10%';plus.title='Zoom in 10%';
-  const reset=btn('Reset',()=>{frame=normalizeFrame(null,selected?'cover':(storedFrame?.fit||'contain'));refreshFrame()},'crop-tool crop-reset');
+  const reset=btn('Reset',()=>{replaceFrame(normalizeFrame(null,selected?(mode==='card'?'cover':'contain'):((mode==='card'?storedFrame:storedDetailFrame)?.fit||'contain')));refreshFrame()},'crop-tool crop-reset');
   reset.title='Reset zoom and position';
   mediaBox.tabIndex=0;mediaBox.setAttribute('aria-label','Image framing preview. Drag to move, or use arrow keys and plus or minus.');
   function textPreview(){caption.textContent=titleControl.value||'Vehicle name';rankCaption.textContent=rankControl.value?'Minimum rank: '+rankName(rankControl.value):'No rank specified'}
   if(vehicle){
     put(mediaBox,img);
-    put(card,mediaBox,put(node('div','card-body'),caption,rankCaption,node('div','card-meta',sectionName),node('span','card-link','View regulations →')));
+    put(card,mediaBox,cardBody);
     put(controlPanel,put(node('div','crop-tool-group crop-fit-group'),fitButton,fillButton),put(node('div','crop-tool-group crop-zoom-group'),minus,zoomValue,plus),reset);
-    put(preview,node('span','crop-preview-heading','Vehicle card preview'),card,controlPanel,node('p','muted small crop-hint','Drag the image to position it.'));
+    put(preview,modeBar,card,controlPanel,node('p','muted small crop-hint','Drag the image to position it.'));
     titleControl.addEventListener('input',textPreview);rankControl.addEventListener('input',textPreview);textPreview();
   }else put(preview,img);
   function refreshFrame(){
     fitButton.setAttribute('aria-pressed',String(frame.fit==='contain'));fillButton.setAttribute('aria-pressed',String(frame.fit==='cover'));
     zoomValue.textContent=Math.round(frame.zoom*100)+'%';
     minus.disabled=frame.zoom<=1;plus.disabled=frame.zoom>=3;
-    if(vehicle)applyImageFrame(img,frame);
+    if(vehicle){
+      cardMode.setAttribute('aria-pressed',String(mode==='card'));detailMode.setAttribute('aria-pressed',String(mode==='detail'));
+      cardBody.hidden=mode==='detail';card.classList.toggle('detail-frame-mode',mode==='detail');
+      applyImageFrame(img,frame,aspect());
+    }
   }
   mediaBox.addEventListener('keydown',event=>{
     const step=event.shiftKey ? .2 : .05;
@@ -303,7 +317,7 @@ function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionNam
   mediaBox.addEventListener('pointerdown',event=>{
     if(!img.naturalWidth||!img.naturalHeight||event.button!==0)return;
     event.preventDefault();const rect=mediaBox.getBoundingClientRect();
-    drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:frame.x,y:frame.y,rect,layout:frameLayout(img.naturalWidth,img.naturalHeight,frame)};
+    drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:frame.x,y:frame.y,rect,layout:frameLayout(img.naturalWidth,img.naturalHeight,frame,aspect())};
     mediaBox.setPointerCapture(event.pointerId);mediaBox.classList.add('dragging');
   });
   mediaBox.addEventListener('pointermove',event=>{
@@ -319,7 +333,7 @@ function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionNam
   img.addEventListener('error',()=>{if(img.getAttribute('src')){status.textContent='Image could not be previewed. Choose another image if needed.';status.classList.add('image-paste-error')}});
   function resetUrl(){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}img.removeAttribute('src')}
   function clearSelection(){
-    selected=null;file.value='';resetUrl();clear.hidden=true;frame=normalizeFrame(storedFrame);
+    selected=null;file.value='';resetUrl();clear.hidden=true;frames={card:normalizeFrame(storedFrame),detail:normalizeFrame(storedDetailFrame)};frame=frames[mode];
     if(existing&&!remove.checked){preview.hidden=false;img.src='/api/image?path='+encodeURIComponent(existing);status.textContent=vehicle?'Adjust the existing image below, or replace it.':'The existing image will be kept unless you remove it.'}
     else{preview.hidden=true;status.textContent=existing?'The existing image will be removed when you save.':'No image selected.'}
     status.classList.remove('image-paste-error');refreshFrame();
@@ -331,7 +345,7 @@ function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionNam
     }
     if(candidate.size>25000000){file.value='';status.textContent='Please select an image under 25 MB.';status.classList.add('image-paste-error');return}
     if(fromClipboard)file.value='';
-    resetUrl();selected=candidate;remove.checked=false;frame=normalizeFrame(null,vehicle?'cover':'contain');previewUrl=URL.createObjectURL(candidate);img.src=previewUrl;
+    resetUrl();selected=candidate;remove.checked=false;frames={card:normalizeFrame(null,vehicle?'cover':'contain'),detail:normalizeFrame(null,'contain')};frame=frames[mode];previewUrl=URL.createObjectURL(candidate);img.src=previewUrl;
     preview.hidden=false;clear.hidden=false;status.classList.remove('image-paste-error');status.textContent=(fromClipboard?'Clipboard image ready to save.':(candidate.name||'Image')+' ready to save.');
     refreshFrame();
   }
@@ -341,11 +355,11 @@ function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionNam
   editor.addEventListener('paste',onPaste);
   editor.addEventListener('close',()=>{editor.removeEventListener('paste',onPaste);resetUrl();selected=null},{once:true});
   clearSelection();
-  return {box,get selected(){return selected},get frame(){return vehicle&&!remove.checked&&(selected||existing)?normalizeFrame(frame):undefined}};
+  return {box,get selected(){return selected},get frame(){return vehicle&&!remove.checked&&(selected||existing)?normalizeFrame(frames.card):undefined},get detailFrame(){return vehicle&&!remove.checked&&(selected||existing)?normalizeFrame(frames.detail):undefined}};
 }
 function entryEditor(c,p,e){
   const n=input(e?.title||''),rank=input(e?.rank||''),b=area(e?.body||''),rm=node('input');rm.type='checkbox';
-  const picker=imagePicker(e?.image,rm,p.type==='vehicle',n,rank,p.name,e?.imageFrame),f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];
+  const picker=imagePicker(e?.image,rm,p.type==='vehicle',n,rank,p.name,e?.imageFrame,e?.detailImageFrame),f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];
   if(p.type==='vehicle')f.push(label('Minimum rank',rank));
   f.push(label('Regulation text / notes',b),put(node('div','form-label'),node('span','','Vehicle or regulation image'),picker.box));
   if(e?.image)f.push(put(node('label','remove-image-control'),rm,node('span','','Remove existing image')));
@@ -356,12 +370,13 @@ function entryEditor(c,p,e){
     f.push(node('h3','','Equipment and lighting'),fields,btn('Add requirement',()=>fields.append(fieldEditor())));
   }
   edit(e?'Edit regulation':'Add regulation',f,async()=>{
-    const selected=picker.selected,framing=picker.frame;
-    return {action:e?'entry.update':'entry.add',category:c.id,page:p.id,entry:e?.id,title:n.value,rank:rank.value,body:b.value,fields:[...fields.children].map(x=>x.read()),removeImage:rm.checked,...(framing?{imageFrame:framing}:{}),...(selected?{image:await imageToData(selected),removeImage:false}:{})};
+    const selected=picker.selected,framing=picker.frame,detailFraming=picker.detailFrame;
+    return {action:e?'entry.update':'entry.add',category:c.id,page:p.id,entry:e?.id,title:n.value,rank:rank.value,body:b.value,fields:[...fields.children].map(x=>x.read()),removeImage:rm.checked,...(framing?{imageFrame:framing}:{}),...(detailFraming?{detailImageFrame:detailFraming}:{}),...(selected?{image:await imageToData(selected),removeImage:false}:{})};
   });
 }
 $('menu').onclick=()=>$('sidebar').classList.toggle('open');
 (async()=>{try{me=await api('me')}catch(e){const err=new URLSearchParams(location.search).get('error');if(err)$('login-error').textContent=err==='membership'?'You must be a member of the FSRP Discord server.':'Discord verification failed. Please try again.';return}try{applyResponse(await api('state'));$('login').hidden=true;$('shell').hidden=false;render()}catch(e){$('login-error').textContent='Signed in, but the regulation store could not load: '+e.message}})();
+
 
 
 
