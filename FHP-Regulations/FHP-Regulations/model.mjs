@@ -24,6 +24,11 @@ export function permissions(state,roles,config){
   const otherRoleIds=[...new Set(roles)].filter(id=>/^\d{15,22}$/.test(id)&&!knownIds.has(id));
   return {ootc,command,editable,visible,roleLabels,highestPortalRole,otherRoleIds};
 }
+// Persist only safe numeric framing settings; original image bytes remain unchanged.
+export function normalizeImageFrame(value){
+  const num=(v,fallback,min,max)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
+  return {fit:value?.fit==='cover'?'cover':'contain',zoom:num(value?.zoom,1,1,3),x:num(value?.x,0,-1,1),y:num(value?.y,0,-1,1)};
+}
 export function apply(state,actor,op,imagePath){
   const next=structuredClone(state), c=next.categories.find(x=>x.id===op.category), p=c?.pages.find(x=>x.id===op.page), e=p?.entries.find(x=>x.id===op.entry);
   const action=String(op.action);
@@ -56,6 +61,10 @@ export function apply(state,actor,op,imagePath){
     if(action==='entry.update'&&!e)fail(404,'Entry not found.');
     const item={id:e?.id||randomUUID(),title:title(op.title),rank:string(op.rank,160),body:string(op.body,25000),fields:[],image:op.removeImage?null:(imagePath||e?.image||null)};
     if(p.type==='vehicle'){
+      if(item.image){
+        const framing=op.imageFrame!==undefined?op.imageFrame:(imagePath?undefined:e?.imageFrame);
+        if(framing!==undefined)item.imageFrame=normalizeImageFrame(framing);
+      }
       if(!Array.isArray(op.fields)||op.fields.length>40)fail(400,'Invalid fields.');
       item.fields=op.fields.map(f=>({label:title(f.label),status:['required','choice','optional','prohibited','info'].includes(f.status)?f.status:'info',text:string(f.text,3000)}));
     }
@@ -75,5 +84,6 @@ export function targetAt(state,path){
 }
 
 export function visibleState(state,perm){const safe=structuredClone(state);safe.categories=safe.categories.filter(c=>perm.visible.includes(c.id));if(!perm.ootc)for(const c of safe.categories){delete c.roles;delete c.viewRoles}return safe;}
+
 
 
