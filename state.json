@@ -61,18 +61,18 @@
                   "text": "Halogen Spotlight, Siderunners, Unmarked Horn & Plates"
                 }
               ],
-              "image": "images/4a71510b-6c78-4810-9af9-1badbdac7aba.jpg",
+              "image": "images/e828818e-0ff8-4f76-bcf3-11ed0f5c9f87.jpg",
               "imageFrame": {
-                "fit": "contain",
-                "zoom": 1.6,
-                "x": 0.10232326131866375,
-                "y": -0.07537870551569183
-              },
-              "detailImageFrame": {
                 "fit": "cover",
                 "zoom": 1.2,
-                "x": -0.0076302851524090425,
-                "y": -0.05388180976017601
+                "x": 0.4739134084588207,
+                "y": -0.48706240487062313
+              },
+              "detailImageFrame": {
+                "fit": "contain",
+                "zoom": 1,
+                "x": 0,
+                "y": 0
               }
             },
             {
