@@ -164,3 +164,17 @@ select option,select optgroup{color:var(--select-text);background:var(--select-b
 .confirm-danger:hover{background:#bd4444;border-color:#bd4444;color:#fff}
 :root[data-look=classic] .confirm-dialog{border-radius:7px}
 .profile-user-text{flex-direction:row;align-items:baseline;flex-wrap:wrap;column-gap:7px;row-gap:4px}
+
+
+/* Clipboard image selection in the existing regulation editor. */
+.image-picker{display:grid;gap:9px;min-width:0}
+.image-paste-zone{display:grid;gap:3px;justify-items:center;text-align:center;padding:17px 12px;border:1px dashed var(--gold);border-radius:8px;background:var(--panel2);cursor:text;font-weight:500}
+.image-paste-zone strong{font-size:14px;color:var(--text);font-weight:650}
+.image-paste-zone:focus{outline:2px solid var(--gold);outline-offset:2px}
+:root[data-look=glassy] .image-paste-zone{background:var(--glass-control,var(--panel2))}
+.image-picker input[type=file]{width:100%;min-width:0;font-size:12px}
+.image-paste-status{margin:0;font-weight:400;overflow-wrap:anywhere}
+.image-paste-error{color:var(--red)}
+.image-paste-preview{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:8px;display:grid;place-items:center;overflow:hidden}
+.image-paste-preview img{display:block;max-width:100%;max-height:230px;object-fit:contain}
+.image-paste-clear{justify-self:start;font-size:12px;padding:5px 9px}
