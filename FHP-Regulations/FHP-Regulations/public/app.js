@@ -257,33 +257,49 @@ function imagePicker(existing,remove,vehicle,titleControl,rankControl,sectionNam
   zone.tabIndex=0;zone.setAttribute('role','group');zone.setAttribute('aria-label','Paste an image from your clipboard');
   status.setAttribute('role','status');
   const preview=node('div',vehicle?'image-framing-preview':'image-paste-preview'),img=node('img');img.alt='Image preview';preview.hidden=true;
-  const clear=btn('Clear selected image',()=>clearSelection(),'quiet image-paste-clear');clear.hidden=true;
+  const clear=btn('Undo selection',()=>clearSelection(),'quiet image-paste-clear');clear.hidden=true;
   put(zone,node('strong','','Paste an image'),node('span','muted small','Copy an image or screenshot, then press Ctrl + V (Cmd + V on Mac).'));
-  put(box,zone,file,status,preview,clear);
+  put(box,zone,file,put(node('div','image-selection-row'),status,clear),preview);
   let selected=null,previewUrl=null,frame=normalizeFrame(storedFrame),drag=null;
   const mediaBox=node('div','vehicle-media framed-media crop-media'),card=node('div','vehicle-card crop-preview-card');
   const caption=node('strong'),rankCaption=node('div','card-meta'),controlPanel=node('div','crop-controls');
-  const fitControl=select([['contain','Fit entire image'],['cover','Fill card (crop)']],frame.fit);fitControl.setLabel('Image fit');
-  const slider=(min,max,step,name)=>{const el=node('input');el.type='range';el.min=min;el.max=max;el.step=step;el.setAttribute('aria-label',name);return el};
-  const zoom=slider(100,300,1,'Image zoom'),horizontal=slider(-100,100,1,'Horizontal position'),vertical=slider(-100,100,1,'Vertical position'),zoomValue=node('span','crop-value');
-  const reset=btn('Reset framing',()=>{frame=normalizeFrame(null,selected?'cover':(storedFrame?.fit||'contain'));refreshFrame()},'quiet crop-reset');
+  const fitButton=btn('Fit',()=>{frame.fit='contain';refreshFrame()},'crop-tool');
+  const fillButton=btn('Fill',()=>{frame.fit='cover';refreshFrame()},'crop-tool');
+  fitButton.title='Fit the entire image in the card';fillButton.title='Fill the card, cropping excess edges';
+  const zoomValue=node('output','crop-value');
+  zoomValue.setAttribute('aria-label','Zoom percentage');
+  function adjustZoom(delta){frame.zoom=clamp(Math.round((frame.zoom+delta)*100)/100,1,3);refreshFrame()}
+  const minus=btn('−',()=>adjustZoom(-.1),'crop-tool crop-zoom-btn'),plus=btn('+',()=>adjustZoom(.1),'crop-tool crop-zoom-btn');
+  minus.setAttribute('aria-label','Zoom out');plus.setAttribute('aria-label','Zoom in');
+  minus.title='Zoom out 10%';plus.title='Zoom in 10%';
+  const reset=btn('Reset',()=>{frame=normalizeFrame(null,selected?'cover':(storedFrame?.fit||'contain'));refreshFrame()},'crop-tool crop-reset');
+  reset.title='Reset zoom and position';
+  mediaBox.tabIndex=0;mediaBox.setAttribute('aria-label','Image framing preview. Drag to move, or use arrow keys and plus or minus.');
   function textPreview(){caption.textContent=titleControl.value||'Vehicle name';rankCaption.textContent=rankControl.value?'Minimum rank: '+rankName(rankControl.value):'No rank specified'}
   if(vehicle){
     put(mediaBox,img);
     put(card,mediaBox,put(node('div','card-body'),caption,rankCaption,node('div','card-meta',sectionName),node('span','card-link','View regulations →')));
-    put(controlPanel,label('Image fit',fitControl),put(node('label','crop-range'),put(node('span','crop-range-label'),node('span','','Zoom'),zoomValue),zoom),put(node('label','crop-range'),node('span','','Horizontal position'),horizontal),put(node('label','crop-range'),node('span','','Vertical position'),vertical),reset);
-    put(preview,node('span','crop-preview-heading','Vehicle card preview'),card,node('p','muted small crop-hint','Drag the image to reposition it, or use the controls below.'),controlPanel);
+    put(controlPanel,put(node('div','crop-tool-group crop-fit-group'),fitButton,fillButton),put(node('div','crop-tool-group crop-zoom-group'),minus,zoomValue,plus),reset);
+    put(preview,node('span','crop-preview-heading','Vehicle card preview'),card,controlPanel,node('p','muted small crop-hint','Drag the image to position it.'));
     titleControl.addEventListener('input',textPreview);rankControl.addEventListener('input',textPreview);textPreview();
   }else put(preview,img);
   function refreshFrame(){
-    fitControl.value=frame.fit;zoom.value=Math.round(frame.zoom*100);zoomValue.textContent=zoom.value+'%';
-    horizontal.value=Math.round(frame.x*100);vertical.value=Math.round(frame.y*100);
+    fitButton.setAttribute('aria-pressed',String(frame.fit==='contain'));fillButton.setAttribute('aria-pressed',String(frame.fit==='cover'));
+    zoomValue.textContent=Math.round(frame.zoom*100)+'%';
+    minus.disabled=frame.zoom<=1;plus.disabled=frame.zoom>=3;
     if(vehicle)applyImageFrame(img,frame);
   }
-  fitControl.addEventListener('change',()=>{frame.fit=fitControl.value;refreshFrame()});
-  zoom.addEventListener('input',()=>{frame.zoom=Number(zoom.value)/100;refreshFrame()});
-  horizontal.addEventListener('input',()=>{frame.x=Number(horizontal.value)/100;refreshFrame()});
-  vertical.addEventListener('input',()=>{frame.y=Number(vertical.value)/100;refreshFrame()});
+  mediaBox.addEventListener('keydown',event=>{
+    const step=event.shiftKey ? .2 : .05;
+    if(event.key==='ArrowLeft')frame.x=clamp(frame.x-step,-1,1);
+    else if(event.key==='ArrowRight')frame.x=clamp(frame.x+step,-1,1);
+    else if(event.key==='ArrowUp')frame.y=clamp(frame.y-step,-1,1);
+    else if(event.key==='ArrowDown')frame.y=clamp(frame.y+step,-1,1);
+    else if(event.key==='+'||event.key==='=')adjustZoom(.1);
+    else if(event.key==='-'||event.key==='−')adjustZoom(-.1);
+    else return;
+    event.preventDefault();refreshFrame();
+  });
   mediaBox.addEventListener('pointerdown',event=>{
     if(!img.naturalWidth||!img.naturalHeight||event.button!==0)return;
     event.preventDefault();const rect=mediaBox.getBoundingClientRect();
@@ -332,7 +348,7 @@ function entryEditor(c,p,e){
   const picker=imagePicker(e?.image,rm,p.type==='vehicle',n,rank,p.name,e?.imageFrame),f=[label(p.type==='vehicle'?'Vehicle name':'Regulation title',n)];
   if(p.type==='vehicle')f.push(label('Minimum rank',rank));
   f.push(label('Regulation text / notes',b),put(node('div','form-label'),node('span','','Vehicle or regulation image'),picker.box));
-  if(e?.image)f.push(label('Remove existing image',rm));
+  if(e?.image)f.push(put(node('label','remove-image-control'),rm,node('span','','Remove existing image')));
   const fields=node('div');
   if(p.type==='vehicle'){
     const initial=e?.fields||[{label:'Livery',status:'required',text:''},{label:'Lightbar',status:'choice',text:''},{label:'Optional',status:'optional',text:'ALPRs (if supported)'}];
@@ -346,6 +362,7 @@ function entryEditor(c,p,e){
 }
 $('menu').onclick=()=>$('sidebar').classList.toggle('open');
 (async()=>{try{me=await api('me')}catch(e){const err=new URLSearchParams(location.search).get('error');if(err)$('login-error').textContent=err==='membership'?'You must be a member of the FSRP Discord server.':'Discord verification failed. Please try again.';return}try{applyResponse(await api('state'));$('login').hidden=true;$('shell').hidden=false;render()}catch(e){$('login-error').textContent='Signed in, but the regulation store could not load: '+e.message}})();
+
 
 
 
